@@ -70,6 +70,7 @@ class Complaint(Base):
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="submitted", index=True, nullable=False)
     priority: Mapped[str] = mapped_column(String(16), default="medium", index=True, nullable=False)
+    upvotes: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
     citizen_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     citizen_contact: Mapped[str | None] = mapped_column(String(120), nullable=True)

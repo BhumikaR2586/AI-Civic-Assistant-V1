@@ -90,6 +90,8 @@ function qs(params: Record<string, string | undefined>): string {
 }
 
 export const api = {
+  meta: () => request<T.MetaResponse>("/api/v1/meta"),
+  sources: () => request<T.SourcesResponse>("/api/v1/sources"),
   topics: (lang?: T.Language) =>
     request<T.TopicsResponse>(`/api/v1/topics${lang ? `?lang=${lang}` : ""}`),
   services: (filters: {
@@ -101,6 +103,56 @@ export const api = {
   service: (id: string, lang?: T.Language) =>
     request<T.ServiceInfo>(`/api/v1/services/${encodeURIComponent(id)}${qs({ lang })}`),
   ask: (b: T.AskRequest) => post<T.AskResponse>("/api/v1/ask", b),
+  askStream: async (
+    b: T.AskRequest,
+    onDelta: (delta: string) => void,
+  ): Promise<T.AskResponse> => {
+    let res: Response;
+    try {
+      res = await fetch(`${BASE}/api/v1/ask/stream`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(b),
+      });
+    } catch {
+      throw new ApiError("network_error", "Could not reach the server.", 0, null);
+    }
+    if (!res.ok || !res.body) {
+      return post<T.AskResponse>("/api/v1/ask", b);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let finalMeta: T.AskResponse | null = null;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() ?? "";
+      for (const frame of frames) {
+        let ev = "message";
+        let dataLine = "";
+        for (const line of frame.split("\n")) {
+          if (line.startsWith("event:")) ev = line.slice(6).trim();
+          else if (line.startsWith("data:")) dataLine += line.slice(5).trim();
+        }
+        if (!dataLine) continue;
+        if (ev === "chunk") {
+          const parsed = JSON.parse(dataLine) as { delta?: string };
+          if (parsed.delta) onDelta(parsed.delta);
+        } else if (ev === "meta") {
+          finalMeta = JSON.parse(dataLine) as T.AskResponse;
+        }
+      }
+    }
+    if (!finalMeta) {
+      throw new ApiError("stream_incomplete", "Stream ended unexpectedly.", 500, null);
+    }
+    return finalMeta;
+  },
   askHistory: (sessionId: string) =>
     request<{ session_id: string; language: T.Language; messages: Array<{ id: number; role: string; content: string; intent: string | null; topic_id: string | null; created_at: string }> }>(
       `/api/v1/ask/history/${encodeURIComponent(sessionId)}`,
@@ -108,6 +160,16 @@ export const api = {
   analyze: (b: T.AnalyzeRequest) => post<T.AnalyzeResponse>("/api/v1/complaints/analyze", b),
   draft: (b: T.DraftRequest) => post<T.DraftResponse>("/api/v1/complaints/draft", b),
   submitComplaint: (b: T.ComplaintCreateRequest) => post<T.ComplaintOut>("/api/v1/complaints", b),
+  nearbyComplaints: (params: { lat: number; lng: number; topic_id?: string; radius_m?: number }) =>
+    request<T.NearbyComplaintsResponse>(
+      `/api/v1/complaints/nearby${qs({
+        lat: String(params.lat),
+        lng: String(params.lng),
+        topic_id: params.topic_id,
+        radius_m: params.radius_m ? String(params.radius_m) : undefined,
+      })}`,
+    ),
+  upvoteComplaint: (id: number) => post<T.ComplaintOut>(`/api/v1/complaints/${id}/upvote`, {}),
   trackComplaint: (ref: string) =>
     request<T.ComplaintOut>(`/api/v1/complaints/track/${encodeURIComponent(ref)}`),
   departments: () => request<T.DepartmentOut[]>("/api/v1/complaints/departments"),
@@ -135,10 +197,14 @@ export const api = {
     priority?: string;
     ward?: string;
     department_id?: string;
+    overdue_only?: boolean;
     q?: string;
   } = {}) =>
     request<T.ComplaintListResponse>(
-      `/api/v1/officer/complaints${qs(filters)}`,
+      `/api/v1/officer/complaints${qs({
+        ...filters,
+        overdue_only: filters.overdue_only ? "true" : undefined,
+      })}`,
       undefined,
       true,
     ),
@@ -146,16 +212,40 @@ export const api = {
     status?: string;
     priority?: string;
     department_id?: string;
+    overdue_only?: boolean;
   } = {}) =>
     request<T.ComplaintMapResponse>(
-      `/api/v1/officer/complaints/map${qs(filters)}`,
+      `/api/v1/officer/complaints/map${qs({
+        ...filters,
+        overdue_only: filters.overdue_only ? "true" : undefined,
+      })}`,
       undefined,
       true,
     ),
+  officerExportCsv: async (filters: {
+    status?: string;
+    priority?: string;
+    department_id?: string;
+    overdue_only?: boolean;
+    q?: string;
+  } = {}): Promise<Blob> => {
+    const token = getAuthToken();
+    const res = await fetch(
+      `${BASE}/api/v1/officer/complaints/export.csv${qs({
+        ...filters,
+        overdue_only: filters.overdue_only ? "true" : undefined,
+      })}`,
+      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+    );
+    if (!res.ok) throw new ApiError("export_failed", "Could not export CSV.", res.status, null);
+    return res.blob();
+  },
   officerComplaint: (id: number) =>
     request<T.ComplaintOut>(`/api/v1/officer/complaints/${id}`, undefined, true),
   officerUpdateComplaint: (id: number, body: T.OfficerUpdateRequest) =>
     patch<T.ComplaintOut>(`/api/v1/officer/complaints/${id}`, body, true),
+  officerCheckSources: () =>
+    post<T.SourceCheckItem[]>("/api/v1/officer/sources/check", {}, true),
 };
 
 export function errorMessage(e: unknown): string {

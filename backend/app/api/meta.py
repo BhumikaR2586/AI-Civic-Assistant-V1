@@ -11,6 +11,20 @@ class MetaResponse(BaseModel):
     supported_languages: list[str]
 
 
+class SourceRuleOut(BaseModel):
+    id: str
+    name: str
+    host: str
+    topics: list[str]
+    languages: list[str]
+    verified: bool
+    notes: str = ""
+
+
+class SourcesResponse(BaseModel):
+    sources: list[SourceRuleOut]
+
+
 @router.get("/meta", response_model=MetaResponse)
 def meta(request: Request) -> MetaResponse:
     s = request.app.state.settings
@@ -19,4 +33,23 @@ def meta(request: Request) -> MetaResponse:
         version=s.app_version,
         disclaimer=s.disclaimer,
         supported_languages=["en", "mr", "hi"],
+    )
+
+
+@router.get("/sources", response_model=SourcesResponse)
+def list_sources(request: Request) -> SourcesResponse:
+    rules = request.app.state.allow_list.all_rules()
+    return SourcesResponse(
+        sources=[
+            SourceRuleOut(
+                id=r.id,
+                name=r.name,
+                host=r.host,
+                topics=r.topics,
+                languages=r.languages,
+                verified=r.verified,
+                notes=r.notes,
+            )
+            for r in rules
+        ]
     )

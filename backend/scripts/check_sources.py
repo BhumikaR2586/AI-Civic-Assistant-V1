@@ -1,56 +1,35 @@
-"""Checks each URL in services.yaml and channels.yaml: status, final host after
-redirects, and whether robots.txt allows fetching. Polite: one request per URL,
-1 second apart. Run from backend/:  python scripts/check_sources.py
+r"""Checks each URL in services.yaml and channels.yaml: status, final host after
+redirects, and whether robots.txt allows fetching. Polite: bounded delay per URL.
+Run from backend/:  ..\.venv\Scripts\python.exe scripts\check_sources.py
 """
-import time
-import urllib.robotparser as rp
+import asyncio
+import sys
 from pathlib import Path
-from urllib.parse import urlsplit
 
-import httpx
-import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-DATA = Path(__file__).resolve().parents[1] / "app" / "data"
-UA = "CivicAssistantStudentProject/0.1 (source verification)"
-
-
-def collect_urls() -> list[str]:
-    urls = []
-    for fname, key, field in (
-        ("services.yaml", "services", "official_url"),
-        ("channels.yaml", "channels", "url"),
-    ):
-        data = yaml.safe_load((DATA / fname).read_text(encoding="utf-8"))
-        urls += [i[field] for i in data[key] if i.get(field)]
-    return sorted(set(urls))
+from app.config import get_settings
+from app.domain.channel_catalog import load_channels
+from app.domain.service_catalog import load_services
+from app.domain.source_checker import check_catalog_urls
+from app.domain.sources import load_sources
+from app.domain.topics import load_topics
 
 
-def robots_for(client: httpx.Client, url: str) -> rp.RobotFileParser:
-    parts = urlsplit(url)
-    parser = rp.RobotFileParser()
-    try:
-        r = client.get(f"{parts.scheme}://{parts.netloc}/robots.txt")
-        parser.parse(r.text.splitlines() if r.status_code == 200 else [])
-    except httpx.HTTPError:
-        parser.parse([])
-    return parser
+async def run() -> None:
+    s = get_settings()
+    topics = load_topics(s.topics_file)
+    allow = load_sources(s.sources_file, topics.ids())
+    catalog = load_services(s.services_file, topics.ids(), allow)
+    channels = load_channels(s.channels_file, topics.ids(), allow)
 
-
-def main() -> None:
-    with httpx.Client(
-        headers={"User-Agent": UA}, timeout=15, follow_redirects=True
-    ) as client:
-        for url in collect_urls():
-            try:
-                robots_ok = robots_for(client, url).can_fetch(UA, url)
-                time.sleep(1)
-                r = client.get(url)
-                final = urlsplit(str(r.url)).netloc
-                print(f"{r.status_code} robots_ok={robots_ok} final_host={final}\n  {url}")
-            except httpx.HTTPError as e:
-                print(f"ERROR {type(e).__name__}\n  {url}")
-            time.sleep(1)
+    results = await check_catalog_urls(catalog, channels, delay_seconds=1.0)
+    for item in results:
+        if item.error:
+            print(f"ERROR {item.error}\n  {item.url}")
+        else:
+            print(f"{item.status_code} robots_ok={item.robots_allowed} final_host={item.final_host}\n  {item.url}")
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(run())

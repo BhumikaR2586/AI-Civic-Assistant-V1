@@ -1,10 +1,13 @@
 import "leaflet/dist/leaflet.css";
-import { useEffect } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import { useEffect, useState } from "react";
+import { Circle, GeoJSON, MapContainer, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
-import { Link } from "react-router-dom";
+import { MarkerClusterGroup } from "leaflet.markercluster";
+import { useNavigate } from "react-router-dom";
 import type { ComplaintMapPin } from "@/api/types";
-import { MUMBAI_CENTER, PRIORITY_BADGE, STATUS_COLORS, makePinIcon } from "./mapIcons";
+import { MUMBAI_CENTER, STATUS_COLORS, makePinIcon } from "./mapIcons";
+import { MUMBAI_WARD_ZONES } from "./mumbaiWardsGeo";
 
 interface Props {
   pins: ComplaintMapPin[];
@@ -25,23 +28,129 @@ function FitBounds({ pins }: { pins: ComplaintMapPin[] }) {
   return null;
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function ClusteredMarkersLayer({
+  pins,
+  onSelectPin,
+}: {
+  pins: ComplaintMapPin[];
+  onSelectPin?: (pin: ComplaintMapPin) => void;
+}) {
+  const map = useMap();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const group = new MarkerClusterGroup({
+      chunkedLoading: true,
+      maxClusterRadius: 45,
+      spiderfyOnMaxZoom: true,
+    });
+
+    for (const p of pins) {
+      const st = STATUS_COLORS[p.status];
+      const icon = makePinIcon(st.hex, p.priority === "high" && p.status !== "resolved");
+      const marker = L.marker([p.latitude, p.longitude], { icon });
+
+      const slaTag = p.sla_overdue
+        ? `<span style="background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;">SLA Overdue</span>`
+        : "";
+      const supportTag =
+        (p.upvotes ?? 0) > 0
+          ? `<span style="background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:4px;font-size:10px;">+${p.upvotes} supports</span>`
+          : "";
+
+      const container = document.createElement("div");
+      container.style.minWidth = "210px";
+      container.innerHTML = `
+        <div style="font-family:Inter,sans-serif;font-size:13px;line-height:1.4;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="font-family:monospace;font-size:11px;font-weight:700;color:#12536E;">${escapeHtml(p.reference_no)}</span>
+            <span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:${st.hex}20;color:${st.hex};">${escapeHtml(st.label)}</span>
+          </div>
+          <div style="font-weight:600;color:#0f172a;margin-bottom:2px;">${escapeHtml(p.title)}</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(p.location_text)}</div>
+          ${p.ward ? `<div style="font-size:11px;color:#64748b;margin-bottom:4px;">Ward: ${escapeHtml(p.ward)}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+            <span style="font-size:10px;text-transform:capitalize;padding:1px 6px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;">${escapeHtml(p.priority)} priority</span>
+            ${supportTag}
+            ${slaTag}
+          </div>
+          <button type="button" data-open-case style="background:none;border:none;padding:0;color:#16688A;font-size:12px;font-weight:600;cursor:pointer;">
+            Open case →
+          </button>
+        </div>
+      `;
+
+      const btn = container.querySelector("[data-open-case]");
+      btn?.addEventListener("click", () => {
+        if (onSelectPin) onSelectPin(p);
+        else navigate(`/officer/complaints/${p.id}`);
+      });
+
+      marker.bindPopup(container, { maxWidth: 290 });
+      group.addLayer(marker as never);
+    }
+
+    const groupLayer = group as unknown as L.Layer;
+    map.addLayer(groupLayer);
+    return () => {
+      map.removeLayer(groupLayer);
+    };
+  }, [map, pins, onSelectPin, navigate]);
+
+  return null;
+}
+
 export function ComplaintsMapView({ pins, heightClass = "h-[520px]", onSelectPin }: Props) {
+  const [showWards, setShowWards] = useState(false);
+  const [showHotspots, setShowHotspots] = useState(false);
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
-        {(Object.keys(STATUS_COLORS) as Array<keyof typeof STATUS_COLORS>).map((status) => (
-          <span key={status} className="inline-flex items-center gap-1.5">
-            <span
-              className="inline-block h-3 w-3 rounded-full border border-white shadow-sm"
-              style={{ backgroundColor: STATUS_COLORS[status].hex }}
-            />
-            {STATUS_COLORS[status].label}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
+          {(Object.keys(STATUS_COLORS) as Array<keyof typeof STATUS_COLORS>).map((status) => (
+            <span key={status} className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-3 w-3 rounded-full border border-white shadow-sm"
+                style={{ backgroundColor: STATUS_COLORS[status].hex }}
+              />
+              {STATUS_COLORS[status].label}
+            </span>
+          ))}
+          <span className="inline-flex items-center gap-1.5 text-red-800">
+            <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-red-800" />
+            High priority
           </span>
-        ))}
-        <span className="inline-flex items-center gap-1.5 text-red-800">
-          <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-red-800" />
-          High priority
-        </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={showWards}
+              onChange={(e) => setShowWards(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Ward Zones
+          </label>
+          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={showHotspots}
+              onChange={(e) => setShowHotspots(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Hotspot Intensity
+          </label>
+        </div>
       </div>
 
       <div className={`${heightClass} w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm`}>
@@ -51,50 +160,45 @@ export function ComplaintsMapView({ pins, heightClass = "h-[520px]", onSelectPin
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           <FitBounds pins={pins} />
-          {pins.map((p) => {
-            const st = STATUS_COLORS[p.status];
-            const icon = makePinIcon(st.hex, p.priority === "high" && p.status !== "resolved");
-            return (
-              <Marker key={p.id} position={[p.latitude, p.longitude]} icon={icon}>
-                <Popup maxWidth={290}>
-                  <div className="space-y-1.5 text-sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-primary-800">
-                        {p.reference_no}
-                      </span>
-                      <span className={`rounded border px-1.5 py-0.5 text-[11px] font-medium ${st.badge}`}>
-                        {st.label}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-slate-900">{p.title}</p>
-                    <p className="text-xs text-slate-600">{p.location_text}</p>
-                    {p.ward && <p className="text-xs text-slate-500">Ward: {p.ward}</p>}
-                    <div className="flex items-center justify-between pt-1">
-                      <span className={`rounded border px-1.5 py-0.5 text-[11px] capitalize ${PRIORITY_BADGE[p.priority]}`}>
-                        {p.priority} priority
-                      </span>
-                      {onSelectPin ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectPin(p)}
-                          className="text-xs font-semibold text-primary-700 hover:underline"
-                        >
-                          Open case →
-                        </button>
-                      ) : (
-                        <Link
-                          to={`/officer/complaints/${p.id}`}
-                          className="text-xs font-semibold text-primary-700 hover:underline"
-                        >
-                          Open case →
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          })}
+
+          {showWards && (
+            <GeoJSON
+              data={MUMBAI_WARD_ZONES}
+              style={() => ({
+                color: "#16688A",
+                weight: 1.5,
+                dashArray: "4 4",
+                fillColor: "#1E7FA6",
+                fillOpacity: 0.06,
+              })}
+              onEachFeature={(feature, layer) => {
+                if (feature.properties?.label) {
+                  layer.bindTooltip(String(feature.properties.label), { sticky: true });
+                }
+              }}
+            />
+          )}
+
+          {showHotspots &&
+            pins
+              .filter((p) => p.status !== "resolved" && p.status !== "rejected")
+              .map((p) => {
+                const weight = (p.priority === "high" ? 2 : 1) + Math.min(p.upvotes ?? 0, 5) * 0.4;
+                return (
+                  <Circle
+                    key={`heat-${p.id}`}
+                    center={[p.latitude, p.longitude]}
+                    radius={180 + weight * 90}
+                    pathOptions={{
+                      color: "transparent",
+                      fillColor: p.priority === "high" ? "#dc2626" : "#f59e0b",
+                      fillOpacity: 0.22,
+                    }}
+                  />
+                );
+              })}
+
+          <ClusteredMarkersLayer pins={pins} onSelectPin={onSelectPin} />
         </MapContainer>
       </div>
     </div>

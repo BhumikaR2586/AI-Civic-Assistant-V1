@@ -1,7 +1,7 @@
 from collections.abc import Generator
 
 from fastapi import Request
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -22,6 +22,16 @@ def create_db_engine(database_url: str) -> Engine:
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
+
+def ensure_schema_columns(engine: Engine) -> None:
+    """Add incremental columns to existing tables safely across SQLite and PostgreSQL."""
+    insp = inspect(engine)
+    if "complaints" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("complaints")}
+        if "upvotes" not in cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE complaints ADD COLUMN upvotes INTEGER NOT NULL DEFAULT 0"))
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:

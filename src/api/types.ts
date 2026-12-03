@@ -28,6 +28,7 @@ export interface TopicsResponse { topics: Topic[] }
 
 export type AskStatus = "answered" | "insufficient_evidence" | "unsupported_topic";
 export type AskIntent = "information" | "complaint" | "unsupported";
+export type GuideDisplay = "full" | "compact" | "none";
 export interface ChatTurn { role: "user" | "assistant"; content: string }
 export interface AskRequest {
   question: string;
@@ -39,6 +40,7 @@ export interface AskResponse {
   status: AskStatus; intent: AskIntent; answer: string | null; topic_id: string | null;
   language: Language; sources: Source[]; services: ServiceInfo[]; steps: string[];
   follow_up_suggestions?: string[];
+  guide_display?: GuideDisplay;
   session_id?: string | null;
   official_channel: Channel | null; disclaimer: string; is_mock: boolean;
 }
@@ -115,6 +117,9 @@ export interface ComplaintOut {
   longitude: number | null;
   status: ComplaintStatus;
   priority: ComplaintPriority;
+  upvotes?: number;
+  age_hours?: number;
+  sla_overdue?: boolean;
   language: Language;
   assigned_officer_id: number | null;
   assigned_officer_name: string | null;
@@ -139,6 +144,8 @@ export interface ComplaintMapPin {
   department_name: string;
   status: ComplaintStatus;
   priority: ComplaintPriority;
+  upvotes?: number;
+  sla_overdue?: boolean;
   location_text: string;
   ward: string | null;
   latitude: number;
@@ -161,6 +168,25 @@ export interface OfficerStatsResponse {
   resolved: number;
   rejected: number;
   high_priority: number;
+  overdue_sla?: number;
+}
+
+export interface NearbyComplaintOut {
+  id: number;
+  reference_no: string;
+  topic_id: string;
+  department_name: string;
+  title: string;
+  location_text: string;
+  status: ComplaintStatus;
+  priority: ComplaintPriority;
+  upvotes: number;
+  distance_m: number;
+  created_at: string;
+}
+
+export interface NearbyComplaintsResponse {
+  complaints: NearbyComplaintOut[];
 }
 
 export interface OfficerSummaryOut {
@@ -191,6 +217,36 @@ export interface UserOut {
   department_id: string | null;
   department_name: string | null;
   ward: string | null;
+}
+
+export interface MetaResponse {
+  app_name: string;
+  version: string;
+  disclaimer: string;
+  supported_languages: string[];
+}
+
+export interface SourceRuleOut {
+  id: string;
+  name: string;
+  host: string;
+  topics: string[];
+  languages: string[];
+  verified: boolean;
+  notes: string;
+}
+
+export interface SourcesResponse {
+  sources: SourceRuleOut[];
+}
+
+export interface SourceCheckItem {
+  url: string;
+  status_code: number | null;
+  ok: boolean;
+  robots_allowed: boolean;
+  final_host: string | null;
+  error: string | null;
 }
 
 export interface TokenResponse {

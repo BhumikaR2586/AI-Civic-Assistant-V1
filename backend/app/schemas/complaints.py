@@ -103,6 +103,9 @@ class ComplaintOut(BaseModel):
     longitude: float | None = None
     status: ComplaintStatus
     priority: ComplaintPriority
+    upvotes: int = 0
+    age_hours: float = 0.0
+    sla_overdue: bool = False
     language: Language
     assigned_officer_id: int | None = None
     assigned_officer_name: str | None = None
@@ -127,6 +130,8 @@ class ComplaintMapPin(BaseModel):
     department_name: str
     status: ComplaintStatus
     priority: ComplaintPriority
+    upvotes: int = 0
+    sla_overdue: bool = False
     location_text: str
     ward: str | None = None
     latitude: float
@@ -156,6 +161,25 @@ class OfficerStatsResponse(BaseModel):
     resolved: int
     rejected: int
     high_priority: int
+    overdue_sla: int = 0
+
+
+class NearbyComplaintOut(BaseModel):
+    id: int
+    reference_no: str
+    topic_id: str
+    department_name: str
+    title: str
+    location_text: str
+    status: ComplaintStatus
+    priority: ComplaintPriority
+    upvotes: int
+    distance_m: int
+    created_at: datetime
+
+
+class NearbyComplaintsResponse(BaseModel):
+    complaints: list[NearbyComplaintOut]
 
 
 class OfficerSummaryOut(BaseModel):

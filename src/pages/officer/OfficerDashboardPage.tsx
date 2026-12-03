@@ -6,6 +6,7 @@ import type {
   ComplaintOut,
   DepartmentOut,
   OfficerStatsResponse,
+  SourceCheckItem,
   UserOut,
 } from "@/api/types";
 import { ComplaintsMapView } from "@/components/map/ComplaintsMapView";
@@ -27,9 +28,13 @@ export function OfficerDashboardPage() {
 
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
+  const [overdueOnly, setOverdueOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [checkingSources, setCheckingSources] = useState(false);
+  const [sourceChecks, setSourceChecks] = useState<SourceCheckItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,12 +68,14 @@ export function OfficerDashboardPage() {
           status: statusFilter || undefined,
           priority: priorityFilter || undefined,
           department_id: deptParam,
+          overdue_only: overdueOnly,
           q: search.trim() || undefined,
         }),
         api.officerMapPins({
           status: statusFilter || undefined,
           priority: priorityFilter || undefined,
           department_id: deptParam,
+          overdue_only: overdueOnly,
         }),
       ]);
       setStats(s);
@@ -79,7 +86,7 @@ export function OfficerDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [user, adminDeptFilter, statusFilter, priorityFilter, search]);
+  }, [user, adminDeptFilter, statusFilter, priorityFilter, overdueOnly, search]);
 
   useEffect(() => {
     void loadData();
@@ -90,7 +97,44 @@ export function OfficerDashboardPage() {
     navigate("/officer/login", { replace: true });
   }
 
+  async function exportCsv() {
+    if (!user || exporting) return;
+    setExporting(true);
+    try {
+      const deptParam = user.role === "admin" && adminDeptFilter ? adminDeptFilter : undefined;
+      const blob = await api.officerExportCsv({
+        status: statusFilter || undefined,
+        priority: priorityFilter || undefined,
+        department_id: deptParam,
+        overdue_only: overdueOnly,
+        q: search.trim() || undefined,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "department_complaints.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   if (!user) return null;
+
+  async function runSourceCheck() {
+    if (checkingSources) return;
+    setCheckingSources(true);
+    try {
+      setSourceChecks(await api.officerCheckSources());
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setCheckingSources(false);
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -107,6 +151,12 @@ export function OfficerDashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" size="sm" loading={checkingSources} onClick={() => void runSourceCheck()}>
+            Verify Official Links
+          </Button>
+          <Button type="button" variant="secondary" size="sm" loading={exporting} onClick={() => void exportCsv()}>
+            Export CSV
+          </Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => void loadData()}>
             Refresh
           </Button>
@@ -117,13 +167,14 @@ export function OfficerDashboardPage() {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
           <StatCard label="Total" value={stats.total} tone="slate" />
           <StatCard label="Submitted" value={stats.submitted} tone="red" />
           <StatCard label="Assigned" value={stats.assigned} tone="blue" />
           <StatCard label="In Progress" value={stats.in_progress} tone="amber" />
           <StatCard label="Resolved" value={stats.resolved} tone="green" />
           <StatCard label="High Priority Open" value={stats.high_priority} tone="red" />
+          <StatCard label="Overdue SLA" value={stats.overdue_sla ?? 0} tone="red" />
         </div>
       )}
 
@@ -179,6 +230,16 @@ export function OfficerDashboardPage() {
             className="h-10 min-w-[200px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm"
           />
 
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={overdueOnly}
+              onChange={(e) => setOverdueOnly(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Overdue SLA only
+          </label>
+
           <div className="ml-auto inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
             {(["split", "map", "list"] as ViewMode[]).map((m) => (
               <button
@@ -200,6 +261,42 @@ export function OfficerDashboardPage() {
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {error}
         </div>
+      )}
+
+      {sourceChecks && (
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold text-slate-900">
+              Official Source Link Health ({sourceChecks.filter((s) => s.ok).length}/{sourceChecks.length} reachable)
+            </h2>
+            <button
+              type="button"
+              onClick={() => setSourceChecks(null)}
+              className="text-xs font-medium text-slate-500 hover:text-slate-800"
+            >
+              Hide ✕
+            </button>
+          </div>
+          <ul className="divide-y divide-slate-200 text-xs">
+            {sourceChecks.map((s) => (
+              <li key={s.url} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span className="truncate font-mono text-slate-800">{s.url}</span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded px-2 py-0.5 font-medium ${
+                      s.ok ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                    }`}
+                  >
+                    {s.ok ? `HTTP ${s.status_code}` : s.error ?? `HTTP ${s.status_code}`}
+                  </span>
+                  <span className="text-slate-500">
+                    {s.robots_allowed ? "robots ok" : "robots blocked"}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       <div className={viewMode === "split" ? "grid gap-5 lg:grid-cols-12" : "space-y-5"}>
@@ -248,6 +345,16 @@ export function OfficerDashboardPage() {
                               {c.reference_no}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              {c.sla_overdue && (
+                                <span className="rounded border border-red-300 bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-900">
+                                  SLA Overdue
+                                </span>
+                              )}
+                              {(c.upvotes ?? 0) > 0 && (
+                                <span className="rounded border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                                  +{c.upvotes}
+                                </span>
+                              )}
                               <span className={`rounded border px-2 py-0.5 text-[11px] font-medium capitalize ${PRIORITY_BADGE[c.priority]}`}>
                                 {c.priority}
                               </span>
@@ -261,6 +368,7 @@ export function OfficerDashboardPage() {
                           <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px] text-slate-500">
                             {c.ward && <span>Ward {c.ward}</span>}
                             <span>{c.assigned_officer_name ? `Officer: ${c.assigned_officer_name}` : "Unassigned"}</span>
+                            {typeof c.age_hours === "number" && <span>{c.age_hours}h old</span>}
                             <span>{new Date(c.created_at).toLocaleDateString()}</span>
                           </div>
                         </Link>

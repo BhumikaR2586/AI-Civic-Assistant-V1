@@ -1,12 +1,17 @@
+import csv
+import io
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_officer
 from app.db.base import get_db
 from app.db.models import Complaint, ComplaintUpdate, Department, User
+from app.domain.geo import is_sla_overdue
+from app.domain.source_checker import SourceCheckItem, check_catalog_urls
 from app.errors import AppError
 from app.schemas.complaints import (
     ComplaintListResponse,
@@ -64,6 +69,14 @@ def officer_stats(
         hp_stmt = hp_stmt.where(Complaint.department_id == dept_id)
     high_priority = db.execute(hp_stmt).scalar_one()
 
+    open_stmt = select(Complaint.status, Complaint.priority, Complaint.created_at).where(
+        Complaint.status.in_(["submitted", "assigned", "in_progress"])
+    )
+    if dept_id:
+        open_stmt = open_stmt.where(Complaint.department_id == dept_id)
+    open_rows = db.execute(open_stmt).all()
+    overdue_sla = sum(1 for st, pr, cr in open_rows if is_sla_overdue(st, pr, cr))
+
     total = sum(counts.values())
     return OfficerStatsResponse(
         department_id=dept_id,
@@ -75,6 +88,7 @@ def officer_stats(
         resolved=counts.get("resolved", 0),
         rejected=counts.get("rejected", 0),
         high_priority=high_priority,
+        overdue_sla=overdue_sla,
     )
 
 
@@ -101,6 +115,7 @@ def list_department_complaints(
     priority: ComplaintPriority | None = None,
     ward: str | None = None,
     department_id: str | None = None,
+    overdue_only: bool = False,
     q: str | None = Query(default=None, max_length=120),
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
@@ -133,36 +148,87 @@ def list_department_complaints(
         )
 
     rows = (
-        db.execute(stmt.order_by(Complaint.created_at.desc()).offset(offset).limit(limit))
+        db.execute(stmt.order_by(Complaint.upvotes.desc(), Complaint.created_at.desc()))
         .unique()
         .scalars()
         .all()
     )
-
-    count_stmt = select(func.count(Complaint.id))
-    if dept_id:
-        count_stmt = count_stmt.where(Complaint.department_id == dept_id)
-    if status:
-        count_stmt = count_stmt.where(Complaint.status == status)
-    if priority:
-        count_stmt = count_stmt.where(Complaint.priority == priority)
-    if ward:
-        count_stmt = count_stmt.where(Complaint.ward.ilike(f"%{ward.strip()}%"))
-    if q and q.strip():
-        pattern = f"%{q.strip()}%"
-        count_stmt = count_stmt.where(
-            or_(
-                Complaint.reference_no.ilike(pattern),
-                Complaint.title.ilike(pattern),
-                Complaint.description.ilike(pattern),
-                Complaint.location_text.ilike(pattern),
-            )
-        )
-    total = db.execute(count_stmt).scalar_one()
+    if overdue_only:
+        rows = [c for c in rows if is_sla_overdue(c.status, c.priority, c.created_at)]
+    total = len(rows)
+    sliced = rows[offset : offset + limit]
 
     return ComplaintListResponse(
-        complaints=[serialize_complaint(c) for c in rows],
+        complaints=[serialize_complaint(c) for c in sliced],
         total=total,
+    )
+
+
+@router.get("/complaints/export.csv")
+def export_department_complaints_csv(
+    status: ComplaintStatus | None = None,
+    priority: ComplaintPriority | None = None,
+    department_id: str | None = None,
+    overdue_only: bool = False,
+    q: str | None = Query(default=None, max_length=120),
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+):
+    listing = list_department_complaints(
+        status=status,
+        priority=priority,
+        department_id=department_id,
+        overdue_only=overdue_only,
+        q=q,
+        limit=200,
+        offset=0,
+        officer=officer,
+        db=db,
+    )
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Reference No",
+            "Department",
+            "Title",
+            "Status",
+            "Priority",
+            "Upvotes",
+            "SLA Overdue",
+            "Age (Hours)",
+            "Ward",
+            "Location",
+            "Latitude",
+            "Longitude",
+            "Assigned Officer",
+            "Created At",
+        ]
+    )
+    for c in listing.complaints:
+        writer.writerow(
+            [
+                c.reference_no,
+                c.department_name,
+                c.title,
+                c.status,
+                c.priority,
+                c.upvotes,
+                "Yes" if c.sla_overdue else "No",
+                c.age_hours,
+                c.ward or "",
+                c.location_text,
+                c.latitude if c.latitude is not None else "",
+                c.longitude if c.longitude is not None else "",
+                c.assigned_officer_name or "",
+                c.created_at.isoformat(),
+            ]
+        )
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="department_complaints.csv"'},
     )
 
 
@@ -171,6 +237,7 @@ def department_map_pins(
     status: ComplaintStatus | None = None,
     priority: ComplaintPriority | None = None,
     department_id: str | None = None,
+    overdue_only: bool = False,
     officer: User = Depends(get_current_officer),
     db: Session = Depends(get_db),
 ) -> ComplaintMapResponse:
@@ -188,6 +255,8 @@ def department_map_pins(
         stmt = stmt.where(Complaint.priority == priority)
 
     rows = db.execute(stmt.order_by(Complaint.created_at.desc())).scalars().all()
+    if overdue_only:
+        rows = [c for c in rows if is_sla_overdue(c.status, c.priority, c.created_at)]
     pins = [p for c in rows if (p := serialize_pin(c)) is not None]
     return ComplaintMapResponse(pins=pins, total=len(pins))
 
@@ -260,3 +329,14 @@ def update_department_complaint(
     )
     db.commit()
     return serialize_complaint(load_complaint_by_id(db, complaint.id))
+
+
+@router.post("/sources/check", response_model=list[SourceCheckItem])
+async def run_source_link_check(
+    request: Request,
+    _officer: User = Depends(get_current_officer),
+) -> list[SourceCheckItem]:
+    return await check_catalog_urls(
+        request.app.state.service_catalog,
+        request.app.state.channels,
+    )

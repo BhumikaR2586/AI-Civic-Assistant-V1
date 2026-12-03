@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -12,11 +12,15 @@ from app.schemas.complaints import (
     DepartmentOut,
     DraftRequest,
     DraftResponse,
+    NearbyComplaintOut,
+    NearbyComplaintsResponse,
 )
 from app.services.complaint_store import (
     create_complaint,
+    find_nearby_open_complaints,
     load_complaint_by_ref,
     serialize_complaint,
+    upvote_complaint,
 )
 
 router = APIRouter(prefix="/complaints", tags=["complaints"])
@@ -26,6 +30,37 @@ router = APIRouter(prefix="/complaints", tags=["complaints"])
 def list_departments(db: Session = Depends(get_db)) -> list[DepartmentOut]:
     depts = db.execute(select(Department).order_by(Department.name.asc())).scalars().all()
     return [DepartmentOut(id=d.id, name=d.name, description=d.description) for d in depts]
+
+
+@router.get("/nearby", response_model=NearbyComplaintsResponse)
+def nearby_complaints(
+    lat: float = Query(..., ge=-90.0, le=90.0),
+    lng: float = Query(..., ge=-180.0, le=180.0),
+    topic_id: str | None = None,
+    radius_m: float = Query(default=200.0, ge=25.0, le=2000.0),
+    db: Session = Depends(get_db),
+) -> NearbyComplaintsResponse:
+    matches = find_nearby_open_complaints(
+        db, latitude=lat, longitude=lng, radius_m=radius_m, topic_id=topic_id
+    )
+    return NearbyComplaintsResponse(
+        complaints=[
+            NearbyComplaintOut(
+                id=c.id,
+                reference_no=c.reference_no,
+                topic_id=c.topic_id,
+                department_name=c.department.name if c.department else c.department_id,
+                title=c.title,
+                location_text=c.location_text,
+                status=c.status,  # type: ignore[arg-type]
+                priority=c.priority,  # type: ignore[arg-type]
+                upvotes=c.upvotes,
+                distance_m=dist,
+                created_at=c.created_at,
+            )
+            for c, dist in matches
+        ]
+    )
 
 
 @router.post("/analyze", response_model=AnalyzeResponse)
@@ -45,6 +80,12 @@ def submit_complaint(
     db: Session = Depends(get_db),
 ) -> ComplaintOut:
     complaint = create_complaint(db, request.app.state.topics, body)
+    return serialize_complaint(complaint)
+
+
+@router.post("/{complaint_id}/upvote", response_model=ComplaintOut)
+def support_complaint(complaint_id: int, db: Session = Depends(get_db)) -> ComplaintOut:
+    complaint = upvote_complaint(db, complaint_id)
     return serialize_complaint(complaint)
 
 

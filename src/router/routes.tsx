@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { HomePage } from '@/pages/HomePage'
+import { AboutPage } from '@/pages/AboutPage'
 import { AskPage } from '@/pages/AskPage'
 import { ComplaintPage } from '@/pages/ComplaintPage'
 import { TrackComplaintPage } from '@/pages/TrackComplaintPage'
@@ -26,7 +27,7 @@ export const router = createBrowserRouter([
       { path: 'officer/login', element: <OfficerLoginPage /> },
       { path: 'officer', element: <OfficerDashboardPage /> },
       { path: 'officer/complaints/:id', element: <OfficerComplaintDetailPage /> },
-      { path: 'about', element: <PlaceholderPage titleKey="nav.about" /> },
+      { path: 'about', element: <AboutPage /> },
       { path: 'feedback', element: <PlaceholderPage titleKey="nav.feedback" /> },
       { path: '*', element: <PlaceholderPage titleKey="notFound.title" /> },
     ],

@@ -4,10 +4,65 @@ import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-lea
 import { Button } from "@/components/ui/Button";
 import { MUMBAI_CENTER, makePinIcon } from "./mapIcons";
 
+export type LocationPickSource = "gps" | "search" | "map";
+
+export interface PickedLocation {
+  latitude: number;
+  longitude: number;
+  address?: string;
+  landmark?: string;
+  source: LocationPickSource;
+}
+
 interface Props {
   latitude: number | null;
   longitude: number | null;
-  onChange: (coords: { latitude: number; longitude: number; address?: string }) => void;
+  onChange: (coords: PickedLocation) => void;
+}
+
+interface NominatimAddress {
+  road?: string;
+  pedestrian?: string;
+  neighbourhood?: string;
+  suburb?: string;
+  city_district?: string;
+  city?: string;
+  amenity?: string;
+  building?: string;
+  shop?: string;
+  railway?: string;
+  station?: string;
+  attraction?: string;
+}
+
+function formatReverseAddress(
+  data: { display_name?: string; address?: NominatimAddress },
+): { address?: string; landmark?: string } {
+  const a = data.address;
+  if (a) {
+    const streetParts = [
+      a.road || a.pedestrian,
+      a.neighbourhood,
+      a.suburb || a.city_district || a.city,
+    ].filter((part, idx, arr): part is string => Boolean(part) && arr.indexOf(part) === idx);
+    const landmark = a.amenity || a.railway || a.station || a.building || a.shop || a.attraction;
+    if (streetParts.length > 0) {
+      return { address: streetParts.join(", "), landmark };
+    }
+    if (data.display_name) {
+      return {
+        address: data.display_name.split(",").slice(0, 3).map((s) => s.trim()).filter(Boolean).join(", "),
+        landmark,
+      };
+    }
+    return { landmark };
+  }
+  if (data.display_name) {
+    return {
+      address: data.display_name.split(",").slice(0, 3).map((s) => s.trim()).filter(Boolean).join(", "),
+    };
+  }
+  return {};
 }
 
 function Recenter({ center }: { center: [number, number] }) {
@@ -40,28 +95,45 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
   const [hint, setHint] = useState<string | null>(null);
   const [focusCenter, setFocusCenter] = useState<[number, number] | null>(null);
 
-  async function reverseGeocode(lat: number, lng: number): Promise<string | undefined> {
+  async function reverseGeocode(
+    lat: number,
+    lng: number,
+  ): Promise<{ address?: string; landmark?: string }> {
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`,
         { headers: { Accept: "application/json" } },
       );
-      if (!res.ok) return undefined;
-      const data = (await res.json()) as { display_name?: string };
-      return data.display_name;
+      if (!res.ok) return {};
+      const data = (await res.json()) as { display_name?: string; address?: NominatimAddress };
+      return formatReverseAddress(data);
     } catch {
-      return undefined;
+      return {};
     }
   }
 
-  async function pick(lat: number, lng: number, shouldCenter = false) {
+  async function pick(
+    lat: number,
+    lng: number,
+    source: LocationPickSource,
+    shouldCenter = false,
+  ) {
     const roundedLat = Number(lat.toFixed(6));
     const roundedLng = Number(lng.toFixed(6));
     if (shouldCenter) setFocusCenter([roundedLat, roundedLng]);
-    onChange({ latitude: roundedLat, longitude: roundedLng });
-    const addr = await reverseGeocode(roundedLat, roundedLng);
-    if (addr) {
-      onChange({ latitude: roundedLat, longitude: roundedLng, address: addr });
+    onChange({ latitude: roundedLat, longitude: roundedLng, source });
+    const geo = await reverseGeocode(roundedLat, roundedLng);
+    const resolvedAddress =
+      geo.address ??
+      (source === "gps" ? `GPS (${roundedLat.toFixed(5)}, ${roundedLng.toFixed(5)})` : undefined);
+    if (resolvedAddress || geo.landmark) {
+      onChange({
+        latitude: roundedLat,
+        longitude: roundedLng,
+        address: resolvedAddress,
+        landmark: geo.landmark,
+        source,
+      });
     }
   }
 
@@ -71,19 +143,31 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     setSearching(true);
     setHint(null);
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=in&q=${encodeURIComponent(
         q.toLowerCase().includes("mumbai") ? q : `${q}, Mumbai`,
       )}`;
       const res = await fetch(url, { headers: { Accept: "application/json" } });
-      const rows = (await res.json()) as Array<{ lat: string; lon: string; display_name: string }>;
+      const rows = (await res.json()) as Array<{
+        lat: string;
+        lon: string;
+        display_name: string;
+        address?: NominatimAddress;
+      }>;
       if (!rows.length) {
         setHint("Location not found. Try a street or neighborhood name, or click directly on the map.");
         return;
       }
       const lat = Number(Number(rows[0].lat).toFixed(6));
       const lng = Number(Number(rows[0].lon).toFixed(6));
+      const formatted = formatReverseAddress(rows[0]);
       setFocusCenter([lat, lng]);
-      onChange({ latitude: lat, longitude: lng, address: rows[0].display_name });
+      onChange({
+        latitude: lat,
+        longitude: lng,
+        address: formatted.address ?? rows[0].display_name,
+        landmark: formatted.landmark,
+        source: "search",
+      });
     } catch {
       setHint("Address search unavailable. Click on the map to drop a pin.");
     } finally {
@@ -101,7 +185,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
-        void pick(pos.coords.latitude, pos.coords.longitude, true);
+        void pick(pos.coords.latitude, pos.coords.longitude, "gps", true);
       },
       () => {
         setLocating(false);
@@ -130,7 +214,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
           placeholder="Search Mumbai area or landmark (e.g. Dadar TT)"
           className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400"
         />
-        <div className="flex gap-2">
+        <div className="flex shrink-0 gap-2">
           <Button type="button" variant="secondary" size="sm" loading={searching} onClick={() => void findAddress()}>
             Find on map
           </Button>
@@ -142,13 +226,13 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
 
       {hint && <p className="text-xs text-amber-800">{hint}</p>}
 
-      <div className="h-64 w-full overflow-hidden rounded-xl border border-slate-300">
+      <div className="h-64 w-full overflow-hidden rounded-xl border border-slate-300 shadow-inner">
         <MapContainer center={markerPos ?? MUMBAI_CENTER} zoom={12} className="h-full w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <ClickHandler onPick={(lat, lng) => void pick(lat, lng)} />
+          <ClickHandler onPick={(lat, lng) => void pick(lat, lng, "map")} />
           {focusCenter && <Recenter center={focusCenter} />}
           {markerPos && (
             <Marker
@@ -158,7 +242,7 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
               eventHandlers={{
                 dragend(e) {
                   const pos = e.target.getLatLng();
-                  void pick(pos.lat, pos.lng);
+                  void pick(pos.lat, pos.lng, "map");
                 },
               }}
             />

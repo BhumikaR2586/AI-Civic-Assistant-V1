@@ -46,11 +46,16 @@ class Settings(BaseSettings):
     # Gemini API (optional in dev/test; falls back to rule-based when unset)
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
+    gemini_fallback_models: str = "gemini-3.5-flash-lite,gemini-3.5-flash"
     gemini_embedding_model: str = "gemini-embedding-001"
 
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def gemini_fallback_model_list(self) -> list[str]:
+        return [m.strip() for m in self.gemini_fallback_models.split(",") if m.strip()]
 
 
 @lru_cache

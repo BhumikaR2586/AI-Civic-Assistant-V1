@@ -6,6 +6,7 @@ from app.schemas.common import Channel, Language, RequestModel, ServiceInfo, Sou
 
 AskStatus = Literal["answered", "insufficient_evidence", "unsupported_topic"]
 AskIntent = Literal["information", "complaint", "unsupported"]
+GuideDisplay = Literal["full", "compact", "none"]
 
 
 class ChatTurn(RequestModel):
@@ -30,6 +31,7 @@ class AskResponse(BaseModel):
     services: list[ServiceInfo] = Field(default_factory=list)
     steps: list[str] = Field(default_factory=list)
     follow_up_suggestions: list[str] = Field(default_factory=list)
+    guide_display: GuideDisplay = "full"
     session_id: str | None = None
     official_channel: Channel | None = None
     disclaimer: str

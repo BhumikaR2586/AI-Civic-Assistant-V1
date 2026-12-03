@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import ask, auth, complaints, feedback, health, meta, officer, topics
 from app.config import Settings, get_settings
-from app.db.base import Base, create_db_engine, create_session_factory
+from app.db.base import Base, create_db_engine, create_session_factory, ensure_schema_columns
 from app.db.seed import sync_departments
 from app.domain.channel_catalog import load_channels
 from app.domain.service_catalog import load_services
@@ -41,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(_app: FastAPI):
         if settings.auto_create_tables:
             Base.metadata.create_all(bind=engine)
+            ensure_schema_columns(engine)
             with session_factory() as db:
                 sync_departments(db, registry)
         yield
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         retriever,
         rule_ask,
         allow_unverified=settings.allow_unverified_data,
+        fallback_models=settings.gemini_fallback_model_list,
     )
     rule_complaints = RuleBasedComplaintService(
         registry, channels, settings.allow_unverified_data

@@ -14,6 +14,8 @@ export function TrackComplaintPage() {
 
   const [query, setQuery] = useState(id ?? "");
   const [loading, setLoading] = useState(false);
+  const [upvoting, setUpvoting] = useState(false);
+  const [supported, setSupported] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [complaint, setComplaint] = useState<ComplaintOut | null>(null);
 
@@ -37,6 +39,20 @@ export function TrackComplaintPage() {
     const ref = query.trim();
     if (!ref) return;
     navigate(`/complaints/${encodeURIComponent(ref)}`);
+  }
+
+  async function support() {
+    if (!complaint || upvoting || supported) return;
+    setUpvoting(true);
+    try {
+      const updated = await api.upvoteComplaint(complaint.id);
+      setComplaint(updated);
+      setSupported(true);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setUpvoting(false);
+    }
   }
 
   const st = complaint ? STATUS_COLORS[complaint.status] : null;
@@ -85,13 +101,28 @@ export function TrackComplaintPage() {
                 <h2 className="mt-1 text-xl font-semibold text-slate-900">{complaint.title}</h2>
                 <p className="text-sm text-slate-600">Department: {complaint.department_name}</p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${st.badge}`}>
                   {st.label}
                 </span>
                 <span className={`rounded-full border px-3 py-1 text-xs font-medium capitalize ${PRIORITY_BADGE[complaint.priority]}`}>
                   {complaint.priority} priority
                 </span>
+                <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                  {complaint.upvotes ?? 0} supports
+                </span>
+                {complaint.status !== "resolved" && complaint.status !== "rejected" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={supported ? "secondary" : "primary"}
+                    disabled={supported}
+                    loading={upvoting}
+                    onClick={() => void support()}
+                  >
+                    {supported ? "Supported ✓" : "+1 Support"}
+                  </Button>
+                )}
               </div>
             </div>
 

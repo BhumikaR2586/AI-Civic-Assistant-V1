@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.db.models import Complaint, ComplaintUpdate, Department, User
+from app.domain.geo import complaint_age_hours, haversine_meters, is_sla_overdue
 from app.domain.mumbai_wards import detect_ward
 from app.domain.topics import TopicRegistry
 from app.errors import AppError
@@ -31,6 +32,9 @@ def serialize_complaint(c: Complaint) -> ComplaintOut:
         longitude=c.longitude,
         status=c.status,  # type: ignore[arg-type]
         priority=c.priority,  # type: ignore[arg-type]
+        upvotes=c.upvotes,
+        age_hours=complaint_age_hours(c.created_at),
+        sla_overdue=is_sla_overdue(c.status, c.priority, c.created_at),
         language=c.language,  # type: ignore[arg-type]
         assigned_officer_id=c.assigned_officer_id,
         assigned_officer_name=c.assigned_officer.full_name if c.assigned_officer else None,
@@ -65,6 +69,8 @@ def serialize_pin(c: Complaint) -> ComplaintMapPin | None:
         department_name=c.department.name if c.department else c.department_id,
         status=c.status,  # type: ignore[arg-type]
         priority=c.priority,  # type: ignore[arg-type]
+        upvotes=c.upvotes,
+        sla_overdue=is_sla_overdue(c.status, c.priority, c.created_at),
         location_text=c.location_text,
         ward=c.ward,
         latitude=c.latitude,
@@ -171,3 +177,54 @@ def load_complaint_by_ref(db: Session, reference_no: str) -> Complaint:
     if complaint is None:
         raise AppError("not_found", "Complaint reference number not found.", 404)
     return complaint
+
+
+def find_nearby_open_complaints(
+    db: Session,
+    *,
+    latitude: float,
+    longitude: float,
+    radius_m: float = 200.0,
+    topic_id: str | None = None,
+) -> list[tuple[Complaint, int]]:
+    stmt = (
+        select(Complaint)
+        .options(joinedload(Complaint.department))
+        .where(
+            Complaint.status.in_(["submitted", "assigned", "in_progress"]),
+            Complaint.latitude.is_not(None),
+            Complaint.longitude.is_not(None),
+        )
+    )
+    if topic_id:
+        stmt = stmt.where(Complaint.topic_id == topic_id)
+    rows = db.execute(stmt).scalars().all()
+    matches: list[tuple[Complaint, int]] = []
+    for c in rows:
+        dist = haversine_meters(latitude, longitude, c.latitude, c.longitude)  # type: ignore[arg-type]
+        if dist <= radius_m:
+            matches.append((c, round(dist)))
+    matches.sort(key=lambda pair: pair[1])
+    return matches[:10]
+
+
+def upvote_complaint(db: Session, complaint_id: int) -> Complaint:
+    c = load_complaint_by_id(db, complaint_id)
+    if c.status in ("resolved", "rejected"):
+        raise AppError("already_closed", "Cannot upvote a resolved or rejected complaint.", 422)
+    c.upvotes += 1
+    if c.upvotes >= 5 and c.priority != "high":
+        old_priority = c.priority
+        c.priority = "high"
+        db.add(
+            ComplaintUpdate(
+                complaint_id=c.id,
+                actor_name="Civic Assistant",
+                actor_role="system",
+                old_status=c.status,
+                new_status=c.status,
+                note=f"Priority auto-escalated from {old_priority} to high after reaching {c.upvotes} citizen supports.",
+            )
+        )
+    db.commit()
+    return load_complaint_by_id(db, c.id)
