@@ -25,7 +25,12 @@ export interface AnalyzeRequest { description: string; location?: string; langua
 export interface FollowUpQuestion { field: "description" | "location"; question: string }
 export interface AnalyzeResponse {
   category_id: string | null; category_name: string | null; confidence: number;
-  extracted: { description: string; location: string | null };
+  extracted: {
+    description: string;
+    location: string | null;
+    landmark?: string | null;
+    suggested_priority?: ComplaintPriority;
+  };
   missing_fields: string[]; follow_up_questions: FollowUpQuestion[];
   ready_to_draft: boolean; language: Language; is_mock: boolean;
 }
@@ -43,4 +48,131 @@ export interface DraftResponse {
 export interface ApiErrorBody {
   error: { code: string; message: string; request_id: string | null;
            details?: { field: string; message: string }[] };
+}
+
+export type ComplaintStatus = "submitted" | "assigned" | "in_progress" | "resolved" | "rejected";
+export type ComplaintPriority = "low" | "medium" | "high";
+
+export interface ComplaintCreateRequest {
+  category_id: string;
+  title?: string;
+  description: string;
+  location_text: string;
+  landmark?: string;
+  ward?: string;
+  latitude?: number;
+  longitude?: number;
+  priority?: ComplaintPriority;
+  language?: Language;
+  citizen_name?: string;
+  citizen_contact?: string;
+}
+
+export interface ComplaintUpdateOut {
+  id: number;
+  actor_name: string;
+  actor_role: string;
+  old_status: string | null;
+  new_status: string;
+  note: string;
+  created_at: string;
+}
+
+export interface ComplaintOut {
+  id: number;
+  reference_no: string;
+  topic_id: string;
+  department_id: string;
+  department_name: string;
+  title: string;
+  description: string;
+  location_text: string;
+  landmark: string | null;
+  ward: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  status: ComplaintStatus;
+  priority: ComplaintPriority;
+  language: Language;
+  assigned_officer_id: number | null;
+  assigned_officer_name: string | null;
+  is_demo: boolean;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+  updates: ComplaintUpdateOut[];
+}
+
+export interface ComplaintListResponse {
+  complaints: ComplaintOut[];
+  total: number;
+}
+
+export interface ComplaintMapPin {
+  id: number;
+  reference_no: string;
+  title: string;
+  topic_id: string;
+  department_id: string;
+  department_name: string;
+  status: ComplaintStatus;
+  priority: ComplaintPriority;
+  location_text: string;
+  ward: string | null;
+  latitude: number;
+  longitude: number;
+  created_at: string;
+}
+
+export interface ComplaintMapResponse {
+  pins: ComplaintMapPin[];
+  total: number;
+}
+
+export interface OfficerStatsResponse {
+  department_id: string | null;
+  department_name: string | null;
+  total: number;
+  submitted: number;
+  assigned: number;
+  in_progress: number;
+  resolved: number;
+  rejected: number;
+  high_priority: number;
+}
+
+export interface OfficerSummaryOut {
+  id: number;
+  full_name: string;
+  email: string;
+  ward: string | null;
+}
+
+export interface OfficerUpdateRequest {
+  status?: ComplaintStatus;
+  priority?: ComplaintPriority;
+  assigned_officer_id?: number;
+  note?: string;
+}
+
+export interface DepartmentOut {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface UserOut {
+  id: number;
+  email: string;
+  full_name: string;
+  role: string;
+  department_id: string | null;
+  department_name: string | null;
+  ward: string | null;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user: UserOut;
 }

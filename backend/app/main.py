@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 import logging
 import time
 import uuid
@@ -5,14 +6,17 @@ import uuid
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import ask, complaints, feedback, health, meta, topics
+from app.api import ask, auth, complaints, feedback, health, meta, officer, topics
 from app.config import Settings, get_settings
+from app.db.base import Base, create_db_engine, create_session_factory
+from app.db.seed import sync_departments
+from app.domain.channel_catalog import load_channels
+from app.domain.service_catalog import load_services
 from app.domain.sources import load_sources
 from app.domain.topics import load_topics
 from app.errors import register_error_handlers
 from app.logging_config import configure_logging
-from app.domain.channel_catalog import load_channels
-from app.domain.service_catalog import load_services
+from app.services.gemini_complaints import GeminiComplaintAnalyzer
 from app.services.rule_based import RuleBasedAskService, RuleBasedComplaintService
 
 logger = logging.getLogger("app.request")
@@ -25,21 +29,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Fail fast: bad YAML raises ConfigurationError at startup.
     registry = load_topics(settings.topics_file)
     allow_list = load_sources(settings.sources_file, registry.ids())
+    catalog = load_services(settings.services_file, registry.ids(), allow_list)
+    channels = load_channels(settings.channels_file, registry.ids(), allow_list)
 
-    app = FastAPI(title=settings.app_name, version=settings.app_version)
+    engine = create_db_engine(settings.database_url)
+    session_factory = create_session_factory(engine)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if settings.auto_create_tables:
+            Base.metadata.create_all(bind=engine)
+            with session_factory() as db:
+                sync_departments(db, registry)
+        yield
+        engine.dispose()
+
+    app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
     app.state.settings = settings
     app.state.topics = registry
     app.state.allow_list = allow_list
-  
-    catalog = load_services(settings.services_file, registry.ids(), allow_list)
-    channels = load_channels(settings.channels_file, registry.ids(), allow_list)
     app.state.service_catalog = catalog
     app.state.channels = channels
+    app.state.db_engine = engine
+    app.state.session_factory = session_factory
+
     app.state.ask_service = RuleBasedAskService(
         registry, catalog, channels, settings.allow_unverified_data
     )
-    app.state.complaint_service = RuleBasedComplaintService(
+    rule_complaints = RuleBasedComplaintService(
         registry, channels, settings.allow_unverified_data
+    )
+    app.state.complaint_service = GeminiComplaintAnalyzer(
+        settings.gemini_api_key, settings.gemini_model, registry, rule_complaints
     )
 
     @app.middleware("http")
@@ -63,14 +84,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_methods=["GET", "POST", "PATCH"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Content-Type", "Authorization"],
         expose_headers=["X-Request-ID"],
     )
 
     register_error_handlers(app)
     app.include_router(health.router)
-    for r in (meta.router, topics.router, ask.router, complaints.router, feedback.router):
+    for r in (
+        meta.router,
+        topics.router,
+        ask.router,
+        auth.router,
+        complaints.router,
+        officer.router,
+        feedback.router,
+    ):
         app.include_router(r, prefix="/api/v1")
     return app
 

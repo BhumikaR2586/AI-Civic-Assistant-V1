@@ -6,8 +6,8 @@ import { MenuIcon } from './icons'
 const PRIMARY = [
   { to: '/', key: 'nav.home', end: true },
   { to: '/ask', key: 'nav.ask' },
-  { to: '/report', key: 'nav.report' },
   { to: '/complaints', key: 'nav.complaints' },
+  { to: '/officer', key: 'nav.officer' },
 ] as const
 
 export function AppHeader() {
@@ -48,6 +48,9 @@ export function AppHeader() {
               <MenuIcon className="h-5 w-5" />
             </summary>
             <div className="absolute right-0 top-full z-40 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+              <Link to="/officer" className="block rounded-lg px-3 py-3 text-sm font-medium text-primary-800 hover:bg-primary-50">
+                {t('nav.officer')}
+              </Link>
               <Link to="/about" className="block rounded-lg px-3 py-3 text-sm text-slate-800 hover:bg-slate-100">
                 {t('nav.about')}
               </Link>

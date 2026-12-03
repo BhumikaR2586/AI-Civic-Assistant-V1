@@ -14,10 +14,34 @@ export class ApiError extends Error {
   }
 }
 
-async function request<Res>(path: string, init?: RequestInit): Promise<Res> {
+const TOKEN_KEY = "mca.officer_token";
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* noop */
+  }
+}
+
+async function request<Res>(path: string, init?: RequestInit, auth = false): Promise<Res> {
+  const headers = new Headers(init?.headers);
+  if (auth) {
+    const token = getAuthToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, init);
+    res = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
     throw new ApiError("network_error", "Could not reach the server.", 0, null);
   }
@@ -34,12 +58,36 @@ async function request<Res>(path: string, init?: RequestInit): Promise<Res> {
   return data as Res;
 }
 
-const post = <Res>(path: string, body: unknown) =>
-  request<Res>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+const post = <Res>(path: string, body: unknown, auth = false) =>
+  request<Res>(
+    path,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    auth,
+  );
+
+const patch = <Res>(path: string, body: unknown, auth = false) =>
+  request<Res>(
+    path,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+    auth,
+  );
+
+function qs(params: Record<string, string | undefined>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v) sp.set(k, v);
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
 
 export const api = {
   topics: (lang?: T.Language) =>
@@ -47,8 +95,55 @@ export const api = {
   ask: (b: T.AskRequest) => post<T.AskResponse>("/api/v1/ask", b),
   analyze: (b: T.AnalyzeRequest) => post<T.AnalyzeResponse>("/api/v1/complaints/analyze", b),
   draft: (b: T.DraftRequest) => post<T.DraftResponse>("/api/v1/complaints/draft", b),
+  submitComplaint: (b: T.ComplaintCreateRequest) => post<T.ComplaintOut>("/api/v1/complaints", b),
+  trackComplaint: (ref: string) =>
+    request<T.ComplaintOut>(`/api/v1/complaints/track/${encodeURIComponent(ref)}`),
+  departments: () => request<T.DepartmentOut[]>("/api/v1/complaints/departments"),
   feedback: (b: { rating: "up" | "down"; request_id?: string; comment?: string }) =>
     post<{ ok: boolean }>("/api/v1/feedback", b),
+
+  login: (email: string, password: string) =>
+    post<T.TokenResponse>("/api/v1/auth/login", { email, password }),
+  me: () => request<T.UserOut>("/api/v1/auth/me", undefined, true),
+
+  officerStats: (departmentId?: string) =>
+    request<T.OfficerStatsResponse>(
+      `/api/v1/officer/stats${qs({ department_id: departmentId })}`,
+      undefined,
+      true,
+    ),
+  officerList: (departmentId?: string) =>
+    request<T.OfficerSummaryOut[]>(
+      `/api/v1/officer/officers${qs({ department_id: departmentId })}`,
+      undefined,
+      true,
+    ),
+  officerComplaints: (filters: {
+    status?: string;
+    priority?: string;
+    ward?: string;
+    department_id?: string;
+    q?: string;
+  } = {}) =>
+    request<T.ComplaintListResponse>(
+      `/api/v1/officer/complaints${qs(filters)}`,
+      undefined,
+      true,
+    ),
+  officerMapPins: (filters: {
+    status?: string;
+    priority?: string;
+    department_id?: string;
+  } = {}) =>
+    request<T.ComplaintMapResponse>(
+      `/api/v1/officer/complaints/map${qs(filters)}`,
+      undefined,
+      true,
+    ),
+  officerComplaint: (id: number) =>
+    request<T.ComplaintOut>(`/api/v1/officer/complaints/${id}`, undefined, true),
+  officerUpdateComplaint: (id: number, body: T.OfficerUpdateRequest) =>
+    patch<T.ComplaintOut>(`/api/v1/officer/complaints/${id}`, body, true),
 };
 
 export function errorMessage(e: unknown): string {

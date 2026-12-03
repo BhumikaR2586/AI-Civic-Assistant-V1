@@ -1,0 +1,262 @@
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session, joinedload
+
+from app.auth import get_current_officer
+from app.db.base import get_db
+from app.db.models import Complaint, ComplaintUpdate, Department, User
+from app.errors import AppError
+from app.schemas.complaints import (
+    ComplaintListResponse,
+    ComplaintMapResponse,
+    ComplaintOut,
+    ComplaintPriority,
+    ComplaintStatus,
+    OfficerStatsResponse,
+    OfficerSummaryOut,
+    OfficerUpdateRequest,
+)
+from app.services.complaint_store import (
+    load_complaint_by_id,
+    serialize_complaint,
+    serialize_pin,
+)
+
+router = APIRouter(prefix="/officer", tags=["officer"])
+
+
+def _scoped_dept(officer: User, requested_dept: str | None) -> str | None:
+    if officer.role == "admin":
+        return requested_dept
+    return officer.department_id
+
+
+def _assert_can_access(officer: User, complaint: Complaint) -> None:
+    if officer.role != "admin" and complaint.department_id != officer.department_id:
+        raise AppError("forbidden", "This complaint belongs to another department.", 403)
+
+
+@router.get("/stats", response_model=OfficerStatsResponse)
+def officer_stats(
+    department_id: str | None = None,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> OfficerStatsResponse:
+    dept_id = _scoped_dept(officer, department_id)
+    dept_name = None
+    if dept_id:
+        dept = db.get(Department, dept_id)
+        dept_name = dept.name if dept else dept_id
+
+    stmt = select(Complaint.status, func.count(Complaint.id))
+    if dept_id:
+        stmt = stmt.where(Complaint.department_id == dept_id)
+    stmt = stmt.group_by(Complaint.status)
+    counts = dict(db.execute(stmt).all())
+
+    hp_stmt = select(func.count(Complaint.id)).where(
+        Complaint.priority == "high",
+        Complaint.status.notin_(["resolved", "rejected"]),
+    )
+    if dept_id:
+        hp_stmt = hp_stmt.where(Complaint.department_id == dept_id)
+    high_priority = db.execute(hp_stmt).scalar_one()
+
+    total = sum(counts.values())
+    return OfficerStatsResponse(
+        department_id=dept_id,
+        department_name=dept_name,
+        total=total,
+        submitted=counts.get("submitted", 0),
+        assigned=counts.get("assigned", 0),
+        in_progress=counts.get("in_progress", 0),
+        resolved=counts.get("resolved", 0),
+        rejected=counts.get("rejected", 0),
+        high_priority=high_priority,
+    )
+
+
+@router.get("/officers", response_model=list[OfficerSummaryOut])
+def department_officers(
+    department_id: str | None = None,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> list[OfficerSummaryOut]:
+    dept_id = _scoped_dept(officer, department_id)
+    stmt = select(User).where(User.is_active.is_(True), User.role == "officer")
+    if dept_id:
+        stmt = stmt.where(User.department_id == dept_id)
+    users = db.execute(stmt.order_by(User.full_name.asc())).scalars().all()
+    return [
+        OfficerSummaryOut(id=u.id, full_name=u.full_name, email=u.email, ward=u.ward)
+        for u in users
+    ]
+
+
+@router.get("/complaints", response_model=ComplaintListResponse)
+def list_department_complaints(
+    status: ComplaintStatus | None = None,
+    priority: ComplaintPriority | None = None,
+    ward: str | None = None,
+    department_id: str | None = None,
+    q: str | None = Query(default=None, max_length=120),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> ComplaintListResponse:
+    dept_id = _scoped_dept(officer, department_id)
+    stmt = select(Complaint).options(
+        joinedload(Complaint.department),
+        joinedload(Complaint.assigned_officer),
+        joinedload(Complaint.updates),
+    )
+    if dept_id:
+        stmt = stmt.where(Complaint.department_id == dept_id)
+    if status:
+        stmt = stmt.where(Complaint.status == status)
+    if priority:
+        stmt = stmt.where(Complaint.priority == priority)
+    if ward:
+        stmt = stmt.where(Complaint.ward.ilike(f"%{ward.strip()}%"))
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                Complaint.reference_no.ilike(pattern),
+                Complaint.title.ilike(pattern),
+                Complaint.description.ilike(pattern),
+                Complaint.location_text.ilike(pattern),
+            )
+        )
+
+    rows = (
+        db.execute(stmt.order_by(Complaint.created_at.desc()).offset(offset).limit(limit))
+        .unique()
+        .scalars()
+        .all()
+    )
+
+    count_stmt = select(func.count(Complaint.id))
+    if dept_id:
+        count_stmt = count_stmt.where(Complaint.department_id == dept_id)
+    if status:
+        count_stmt = count_stmt.where(Complaint.status == status)
+    if priority:
+        count_stmt = count_stmt.where(Complaint.priority == priority)
+    if ward:
+        count_stmt = count_stmt.where(Complaint.ward.ilike(f"%{ward.strip()}%"))
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        count_stmt = count_stmt.where(
+            or_(
+                Complaint.reference_no.ilike(pattern),
+                Complaint.title.ilike(pattern),
+                Complaint.description.ilike(pattern),
+                Complaint.location_text.ilike(pattern),
+            )
+        )
+    total = db.execute(count_stmt).scalar_one()
+
+    return ComplaintListResponse(
+        complaints=[serialize_complaint(c) for c in rows],
+        total=total,
+    )
+
+
+@router.get("/complaints/map", response_model=ComplaintMapResponse)
+def department_map_pins(
+    status: ComplaintStatus | None = None,
+    priority: ComplaintPriority | None = None,
+    department_id: str | None = None,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> ComplaintMapResponse:
+    dept_id = _scoped_dept(officer, department_id)
+    stmt = (
+        select(Complaint)
+        .options(joinedload(Complaint.department))
+        .where(Complaint.latitude.is_not(None), Complaint.longitude.is_not(None))
+    )
+    if dept_id:
+        stmt = stmt.where(Complaint.department_id == dept_id)
+    if status:
+        stmt = stmt.where(Complaint.status == status)
+    if priority:
+        stmt = stmt.where(Complaint.priority == priority)
+
+    rows = db.execute(stmt.order_by(Complaint.created_at.desc())).scalars().all()
+    pins = [p for c in rows if (p := serialize_pin(c)) is not None]
+    return ComplaintMapResponse(pins=pins, total=len(pins))
+
+
+@router.get("/complaints/{complaint_id}", response_model=ComplaintOut)
+def get_department_complaint(
+    complaint_id: int,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> ComplaintOut:
+    complaint = load_complaint_by_id(db, complaint_id)
+    _assert_can_access(officer, complaint)
+    return serialize_complaint(complaint)
+
+
+@router.patch("/complaints/{complaint_id}", response_model=ComplaintOut)
+def update_department_complaint(
+    complaint_id: int,
+    body: OfficerUpdateRequest,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> ComplaintOut:
+    complaint = load_complaint_by_id(db, complaint_id)
+    _assert_can_access(officer, complaint)
+
+    old_status = complaint.status
+    changes: list[str] = []
+
+    if body.status is not None and body.status != complaint.status:
+        complaint.status = body.status
+        if body.status == "resolved":
+            complaint.resolved_at = datetime.now(timezone.utc)
+        elif old_status == "resolved":
+            complaint.resolved_at = None
+        changes.append(f"Status changed from {old_status} to {body.status}")
+
+    if body.priority is not None and body.priority != complaint.priority:
+        changes.append(f"Priority changed from {complaint.priority} to {body.priority}")
+        complaint.priority = body.priority
+
+    if body.assigned_officer_id is not None:
+        assignee = db.get(User, body.assigned_officer_id)
+        if assignee is None or not assignee.is_active:
+            raise AppError("invalid_assignee", "Selected officer account was not found.", 422)
+        if assignee.role == "officer" and assignee.department_id != complaint.department_id:
+            raise AppError("invalid_assignee", "Officer belongs to a different department.", 422)
+        if complaint.assigned_officer_id != assignee.id:
+            complaint.assigned_officer_id = assignee.id
+            changes.append(f"Assigned to {assignee.full_name}")
+
+    note_text = (body.note or "").strip()
+    if not changes and not note_text:
+        raise AppError("no_changes", "Provide a status, priority, assignee, or note to update.", 422)
+
+    combined_note = note_text or "; ".join(changes)
+    if note_text and changes:
+        combined_note = f"{'; '.join(changes)}. {note_text}"
+
+    complaint.updated_at = datetime.now(timezone.utc)
+    db.add(
+        ComplaintUpdate(
+            complaint_id=complaint.id,
+            actor_name=officer.full_name,
+            actor_role=officer.role,
+            actor_user_id=officer.id,
+            old_status=old_status,
+            new_status=complaint.status,
+            note=combined_note,
+        )
+    )
+    db.commit()
+    return serialize_complaint(load_complaint_by_id(db, complaint.id))

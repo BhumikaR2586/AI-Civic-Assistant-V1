@@ -3,6 +3,10 @@ import { AppShell } from '@/components/AppShell'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { AskPage } from '@/pages/AskPage'
 import { ComplaintPage } from '@/pages/ComplaintPage'
+import { TrackComplaintPage } from '@/pages/TrackComplaintPage'
+import { OfficerLoginPage } from '@/pages/officer/OfficerLoginPage'
+import { OfficerDashboardPage } from '@/pages/officer/OfficerDashboardPage'
+import { OfficerComplaintDetailPage } from '@/pages/officer/OfficerComplaintDetailPage'
 
 export const router = createBrowserRouter([
   {
@@ -15,9 +19,12 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <PlaceholderPage titleKey="nav.home" /> },
       { path: 'ask', element: <AskPage /> },
-      { path: 'report', element: <PlaceholderPage titleKey="nav.report" /> },
+      { path: 'report', element: <ComplaintPage /> },
       { path: 'complaints', element: <ComplaintPage /> },
-      { path: 'complaints/:id', element: <PlaceholderPage titleKey="nav.complaints" /> },
+      { path: 'complaints/:id', element: <TrackComplaintPage /> },
+      { path: 'officer/login', element: <OfficerLoginPage /> },
+      { path: 'officer', element: <OfficerDashboardPage /> },
+      { path: 'officer/complaints/:id', element: <OfficerComplaintDetailPage /> },
       { path: 'about', element: <PlaceholderPage titleKey="nav.about" /> },
       { path: 'feedback', element: <PlaceholderPage titleKey="nav.feedback" /> },
       { path: '*', element: <PlaceholderPage titleKey="notFound.title" /> },

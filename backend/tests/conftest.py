@@ -45,8 +45,14 @@ channels:
 
 
 @pytest.fixture
-def app():
-    return create_app(Settings(_env_file=None, environment="test"))
+def app(tmp_path):
+    return create_app(
+        Settings(
+            _env_file=None,
+            environment="test",
+            database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        )
+    )
 
 
 @pytest.fixture
@@ -73,6 +79,7 @@ def make_app(tmp_path):
             Settings(
                 _env_file=None,
                 environment="test",
+                database_url=f"sqlite:///{tmp_path / 'make_app.db'}",
                 sources_file=tmp_path / "sources.yaml",
                 services_file=tmp_path / "services.yaml",
                 channels_file=tmp_path / "channels.yaml",

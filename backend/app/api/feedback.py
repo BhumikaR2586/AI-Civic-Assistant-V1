@@ -1,12 +1,21 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
+from app.db.base import get_db
+from app.db.models import FeedbackEntry
 from app.schemas.feedback import FeedbackRequest, FeedbackResponse
 
 router = APIRouter(tags=["feedback"])
 
 
 @router.post("/feedback", response_model=FeedbackResponse, status_code=202)
-async def feedback(body: FeedbackRequest) -> FeedbackResponse:
-    # Mock: accepted but intentionally not stored or logged (comments may
-    # contain personal data). Real persistence comes with the database milestone.
+def feedback(body: FeedbackRequest, db: Session = Depends(get_db)) -> FeedbackResponse:
+    db.add(
+        FeedbackEntry(
+            rating=body.rating,
+            request_id=body.request_id,
+            comment=body.comment,
+        )
+    )
+    db.commit()
     return FeedbackResponse(ok=True)

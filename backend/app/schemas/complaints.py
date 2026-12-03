@@ -1,8 +1,12 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from app.schemas.common import Channel, Language, RequestModel
+
+ComplaintStatus = Literal["submitted", "assigned", "in_progress", "resolved", "rejected"]
+ComplaintPriority = Literal["low", "medium", "high"]
 
 
 class AnalyzeRequest(RequestModel):
@@ -14,6 +18,8 @@ class AnalyzeRequest(RequestModel):
 class ExtractedFields(BaseModel):
     description: str
     location: str | None = None
+    landmark: str | None = None
+    suggested_priority: ComplaintPriority = "medium"
 
 
 class FollowUpQuestion(BaseModel):
@@ -55,3 +61,111 @@ class DraftResponse(BaseModel):
     disclaimer: str
     language: Language
     is_mock: bool = False
+
+
+class ComplaintCreateRequest(RequestModel):
+    category_id: str = Field(min_length=1, max_length=64)
+    title: str | None = Field(default=None, max_length=240)
+    description: str = Field(min_length=5, max_length=2000)
+    location_text: str = Field(min_length=2, max_length=300)
+    landmark: str | None = Field(default=None, max_length=200)
+    ward: str | None = Field(default=None, max_length=64)
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+    priority: ComplaintPriority = "medium"
+    language: Language = "en"
+    citizen_name: str | None = Field(default=None, max_length=120)
+    citizen_contact: str | None = Field(default=None, max_length=120)
+
+
+class ComplaintUpdateOut(BaseModel):
+    id: int
+    actor_name: str
+    actor_role: str
+    old_status: str | None
+    new_status: str
+    note: str
+    created_at: datetime
+
+
+class ComplaintOut(BaseModel):
+    id: int
+    reference_no: str
+    topic_id: str
+    department_id: str
+    department_name: str
+    title: str
+    description: str
+    location_text: str
+    landmark: str | None = None
+    ward: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    status: ComplaintStatus
+    priority: ComplaintPriority
+    language: Language
+    assigned_officer_id: int | None = None
+    assigned_officer_name: str | None = None
+    is_demo: bool = False
+    created_at: datetime
+    updated_at: datetime
+    resolved_at: datetime | None = None
+    updates: list[ComplaintUpdateOut] = Field(default_factory=list)
+
+
+class ComplaintListResponse(BaseModel):
+    complaints: list[ComplaintOut]
+    total: int
+
+
+class ComplaintMapPin(BaseModel):
+    id: int
+    reference_no: str
+    title: str
+    topic_id: str
+    department_id: str
+    department_name: str
+    status: ComplaintStatus
+    priority: ComplaintPriority
+    location_text: str
+    ward: str | None = None
+    latitude: float
+    longitude: float
+    created_at: datetime
+
+
+class ComplaintMapResponse(BaseModel):
+    pins: list[ComplaintMapPin]
+    total: int
+
+
+class OfficerUpdateRequest(RequestModel):
+    status: ComplaintStatus | None = None
+    priority: ComplaintPriority | None = None
+    assigned_officer_id: int | None = None
+    note: str | None = Field(default=None, max_length=1000)
+
+
+class OfficerStatsResponse(BaseModel):
+    department_id: str | None = None
+    department_name: str | None = None
+    total: int
+    submitted: int
+    assigned: int
+    in_progress: int
+    resolved: int
+    rejected: int
+    high_priority: int
+
+
+class OfficerSummaryOut(BaseModel):
+    id: int
+    full_name: str
+    email: str
+    ward: str | None = None
+
+
+class DepartmentOut(BaseModel):
+    id: str
+    name: str
+    description: str

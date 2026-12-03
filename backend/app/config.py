@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     # Set ALLOW_UNVERIFIED_DATA=false once your sources are verified.
     allow_unverified_data: bool = True
 
+    # Database & Auth
+    database_url: str = "sqlite:///./civic_assistant.db"
+    auto_create_tables: bool = True
+    jwt_secret: str = "dev-insecure-secret-key-change-in-production-32bytes"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 480
+
+    # Gemini API (optional in dev/test; falls back to rule-based when unset)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
