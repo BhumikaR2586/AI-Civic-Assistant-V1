@@ -16,6 +16,8 @@ from app.domain.sources import load_sources
 from app.domain.topics import load_topics
 from app.errors import register_error_handlers
 from app.logging_config import configure_logging
+from app.rag.retriever import HybridRetriever
+from app.services.gemini_ask import GeminiAskService
 from app.services.gemini_complaints import GeminiComplaintAnalyzer
 from app.services.rule_based import RuleBasedAskService, RuleBasedComplaintService
 
@@ -53,8 +55,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db_engine = engine
     app.state.session_factory = session_factory
 
-    app.state.ask_service = RuleBasedAskService(
+    rule_ask = RuleBasedAskService(
         registry, catalog, channels, settings.allow_unverified_data
+    )
+    retriever = HybridRetriever(
+        settings.guides_dir,
+        catalog,
+        allow_unverified=settings.allow_unverified_data,
+        api_key=settings.gemini_api_key,
+        embedding_model=settings.gemini_embedding_model,
+    )
+    app.state.retriever = retriever
+    app.state.ask_service = GeminiAskService(
+        settings.gemini_api_key,
+        settings.gemini_model,
+        registry,
+        catalog,
+        channels,
+        retriever,
+        rule_ask,
+        allow_unverified=settings.allow_unverified_data,
     )
     rule_complaints = RuleBasedComplaintService(
         registry, channels, settings.allow_unverified_data

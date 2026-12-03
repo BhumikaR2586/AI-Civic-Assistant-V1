@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 Language = Literal["en", "mr", "hi"]
 
@@ -28,8 +28,16 @@ class Channel(BaseModel):
 
 class ServiceInfo(BaseModel):
     id: str
+    topic: str = ""
     name: str
     authority: str
-    jurisdiction: Literal["bmc", "maharashtra"]
+    jurisdiction: Literal["bmc", "maharashtra", "central"]
     official_url: str
     verified: bool
+    summary: str = ""
+    required_documents: list[str] = Field(default_factory=list)
+    fees: str = ""
+    processing_time: str = ""
+    steps: list[str] = Field(default_factory=list)
+    sub_services: list[str] = Field(default_factory=list)
+    checked_on: date | None = None

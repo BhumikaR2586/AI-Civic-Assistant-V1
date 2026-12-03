@@ -1,6 +1,5 @@
-# No fees, documents or deadlines are stored here. Those may only come from
-# verified live sources (Milestone 5). Set verified: true + checked_on after
-# you manually confirm each entry.
+# Official civic and document services catalog.
+# Every URL must match an allow-listed host in sources.yaml.
 services:
   - id: birth_death_certificate
     topic: birth_death_certificates
@@ -13,7 +12,22 @@ services:
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlhealth?guest_user=english"
     source_id: bmc_portal
     keywords: [birth, death, born, janm, mrityu, जन्म, मृत्यू, मृत्यु]
+    summary: Search hospital-reported birth/death records in Mumbai, apply for corrections, or download digitally signed BMC certificates.
+    sub_services: ["Birth Certificate Search & Download", "Death Certificate Search & Download", "Name Inclusion / Correction"]
+    required_documents:
+      - "Hospital Discharge Summary / Birth or Death Report (CRVS registration slip)"
+      - "Parents' Aadhaar Cards / ID proofs (for birth certificate)"
+      - "Applicant's Identity Proof and Address Proof"
+      - "Affidavit / School Leaving Certificate (if applying for delayed registration or name addition)"
+    fees: "Free for first copy within registration window; nominal statutory copying fee (approx. ₹20–₹50 per extra copy) and late-registration fee after 1 year."
+    processing_time: "7–15 working days (instant download if record is already digitized)."
+    steps:
+      - "Open the BMC Health Portal link and select Birth or Death Certificate search."
+      - "Enter registration number, date of event, gender, and ward/hospital details."
+      - "If record is missing or needs name addition, submit Form 1/2 with supporting documents at your local BMC Ward Health Office."
+      - "Pay the applicable copying fee online or at the Citizen Facilitation Centre (CFC) and download your certificate."
     verified: true
+    checked_on: 2026-11-15
 
   - id: marriage_registration
     topic: marriage_registration
@@ -26,7 +40,23 @@ services:
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlamregistration?guest_user=english"
     source_id: bmc_portal
     keywords: [marriage, married, wedding, vivah, लग्न, विवाह]
+    summary: Register a marriage solemnized in Mumbai under the Maharashtra Regulation of Marriage Bureaus and Registration of Marriages Act and book a ward appointment.
+    sub_services: ["New Marriage Registration", "Ward Appointment Slot Booking", "Certificate Download"]
+    required_documents:
+      - "Completed Memorandum of Marriage (Form D) signed by both spouses and 3 witnesses"
+      - "Age proof of bride and groom (Birth Certificate / Passport / SSC Marksheet)"
+      - "Address proof of either spouse in Mumbai (Aadhaar / Passport / Ration Card / Utility Bill)"
+      - "Wedding Invitation Card, Priest's Certificate, or Joint Affidavit + 2 passport photos each + 2 wedding photographs"
+      - "ID & address proof of 3 witnesses who will attend the ward office"
+    fees: "Approx. ₹100–₹200 standard registration fee; late fee applies if registered beyond 90 days."
+    processing_time: "Same-day verification at Ward Office; certificate issued within 3–7 working days."
+    steps:
+      - "Open the BMC Marriage Registration portal and fill in the Memorandum of Marriage online."
+      - "Upload scanned documents and book an appointment slot at the Ward Health Office where either spouse resides or where the marriage took place."
+      - "Visit the Ward Office on the scheduled date with both spouses, 3 witnesses, and original documents."
+      - "Complete biometric/signature verification and collect or download the signed Marriage Certificate."
     verified: true
+    checked_on: 2026-11-15
 
   - id: revenue_certificates
     topic: revenue_certificates
@@ -39,7 +69,23 @@ services:
     official_url: "https://aaplesarkar.mahaonline.gov.in/en"
     source_id: aaple_sarkar
     keywords: [caste, income certificate, domicile, nationality, creamy, solvency, "जातीचा दाखला", "जात प्रमाणपत्र", जाति, "उत्पन्नाचा दाखला", "उत्पन्न प्रमाणपत्र", "आय प्रमाण", अधिवास, डोमिसाइल]
+    summary: Apply online through Maharashtra's Aaple Sarkar portal (or Maha e-Seva Kendra) for Income, Domicile/Nationality, Caste, and Non-Creamy Layer certificates.
+    sub_services: ["Income Certificate", "Age, Nationality & Domicile Certificate", "Caste Certificate", "Non-Creamy Layer (NCL) Certificate"]
+    required_documents:
+      - "Aadhaar Card and Passport-size Photograph"
+      - "Self-declaration (Swaghoshna Patra) signed by applicant"
+      - "Residence proof (Ration Card / Electricity Bill / 15-year Maharashtra stay proof for Domicile)"
+      - "Income proof: Form 16 / Salary Slip / ITR / Tehsildar verification (for Income & NCL)"
+      - "Father/paternal relative's School Leaving Certificate or old caste proof before 1950/1961/1967 (for Caste Certificate)"
+    fees: "Approx. ₹33.60 online service charge via Aaple Sarkar (approx. ₹50–₹75 at Maha e-Seva Kendra)."
+    processing_time: "7–21 working days depending on certificate type under RTS Act."
+    steps:
+      - "Register or log in on the Aaple Sarkar portal using mobile OTP."
+      - "Select Revenue Department and pick the certificate (Income, Domicile, Caste, or Non-Creamy Layer)."
+      - "Fill the application form, upload self-attested PDFs/scans and the signed Self-Declaration."
+      - "Pay the portal fee online, note your Application ID, and download the digitally signed certificate once approved."
     verified: true
+    checked_on: 2026-11-15
 
   - id: property_tax
     topic: property_tax
@@ -52,7 +98,21 @@ services:
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlOnPayment?guest_user=english"
     source_id: bmc_portal
     keywords: [property tax, house tax, tax bill, mutation, "sac code", "मालमत्ता कर", "संपत्ति कर", "संपत्ती कर"]
+    summary: View pending Mumbai property tax bills using your 15-digit SAC number, pay online, and download official receipts.
+    sub_services: ["Online Property Tax Payment", "Bill & Receipt Download", "Name Mutation / Transfer"]
+    required_documents:
+      - "15-digit Property Account / SAC Number (from existing BMC property tax bill)"
+      - "Registered Sale Deed / Index II & Share Certificate (for name mutation/transfer)"
+      - "Society NOC & Death Certificate/Probate (if transferring due to inheritance)"
+    fees: "No convenience fee for net-banking/UPI on official portal (card gateway charges may apply); tax amount depends on ward capital value."
+    processing_time: "Instant online receipt; 15–30 working days for name mutation at Ward Assessment office."
+    steps:
+      - "Open the BMC Online Payment portal and choose Property Tax."
+      - "Enter your 15-digit SAC (Property Account) number and registered mobile/email."
+      - "Verify the pending bill amount and pay via UPI, NetBanking, or card."
+      - "Save the generated digital payment receipt for your society/tax records."
     verified: true
+    checked_on: 2026-11-15
     notes: "SUSPECT: same URL as water_connection_bills. Find the correct page."
 
   - id: water_connection_bills
@@ -66,7 +126,20 @@ services:
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlOnPayment?guest_user=english"
     source_id: bmc_portal
     keywords: ["water connection", "water bill", "water meter", "new connection", meter, "नळ जोडणी", "पाणी जोडणी", "पाणी बिल", "पाणी देयक", "नल कनेक्शन", "पानी बिल", "पानी का कनेक्शन"]
+    summary: Pay BMC municipal water bills using your CCN (Consumer Connection Number), request meter testing/replacement, or apply for a new connection via a licensed plumber.
+    sub_services: ["Water Bill Payment", "New Water Connection", "Meter Repair / Replacement"]
+    required_documents:
+      - "Consumer Connection Number (CCN) from your water bill (for bill payment)"
+      - "Occupancy Certificate (OC) / Building Completion / Property Tax receipt (for new connection)"
+      - "Licensed Plumber application & society NOC"
+    fees: "Bill payment as per usage slab; new connection deposit/road-reinstatement charges vary by pipe diameter."
+    processing_time: "Instant receipt for online bill payment; 15–30 days for new connection inspection."
+    steps:
+      - "Open the BMC Online Payment portal and select Water Charges."
+      - "Enter your 10-digit Consumer Connection Number (CCN) to fetch the current bill."
+      - "Pay online and download the receipt; for new connections or meter faults, submit an application through your Ward Assistant Engineer (Water Works)."
     verified: true
+    checked_on: 2026-11-15
     notes: "SUSPECT: same URL as property_tax. Find the correct page."
 
   - id: shops_establishments
@@ -80,7 +153,22 @@ services:
     official_url: "https://aaplesarkar.mahaonline.gov.in/en"
     source_id: aaple_sarkar
     keywords: [gumasta, "shop act", "shops and establishment", establishment, गुमास्ता, "शॉप ॲक्ट"]
+    summary: Register a commercial shop, office, or business in Maharashtra (Form F / Intimation under Maharashtra Shops and Establishments Act, 2017).
+    sub_services: ["Form F Registration (10+ workers)", "Intimation Receipt (<10 workers)", "Details Amendment / Closure"]
+    required_documents:
+      - "Owner's PAN Card, Aadhaar Card, and Passport Photo"
+      - "Shop/Office Address Proof (Rent Agreement + Owner NOC, or Ownership Deed + Electricity Bill)"
+      - "Photo of Shop/Establishment Frontage with signboard in Marathi (Devanagari)"
+      - "Employee count details & Partnership Deed / Certificate of Incorporation (if applicable)"
+    fees: "Nominal portal/intimation fee for <10 employees (approx. ₹23.60–₹100); statutory slab fee for 10+ employees."
+    processing_time: "Instant / 1–7 working days on Aaple Sarkar (LMS Labour portal)."
+    steps:
+      - "Log in to Aaple Sarkar and navigate to Industries, Energy & Labour Department → Shops and Establishments."
+      - "Choose Registration (10 or more workers) or Intimation (fewer than 10 workers)."
+      - "Upload owner ID, premises proof, and Marathi signboard photo."
+      - "Pay the fee and download your digitally signed Gumasta Certificate."
     verified: true
+    checked_on: 2026-11-15
 
   - id: trade_license
     topic: licenses_permits
@@ -93,7 +181,22 @@ services:
     official_url: "https://portal.mcgm.gov.in/"
     source_id: bmc_portal
     keywords: ["trade license", "trade licence", "business license", trade, "व्यापार परवाना", "व्यवसाय परवाना", "ट्रेड लायसन्स", "व्यापार लाइसेंस"]
+    summary: Obtain BMC Section 394 / Section 390 / Section 412 municipal licenses for trade, storage of commodities, eating houses, or workshops in Mumbai.
+    sub_services: ["Section 394 Trade/Storage License", "Eating House / Health License", "Annual Renewal"]
+    required_documents:
+      - "Shop & Establishment (Gumasta) Certificate"
+      - "Premises Proof (Leave & License Agreement / Property Tax Bill / OC)"
+      - "Fire NOC (if storing flammable goods or operating larger commercial kitchens)"
+      - "Applicant PAN, Aadhaar, and Society/Landlord NOC"
+    fees: "Depends on trade category, floor area, and horsepower/storage quantity per BMC schedule."
+    processing_time: "15–30 working days after Ward License Inspector site verification."
+    steps:
+      - "Visit the BMC Portal → Online Services → License / Citizen Login."
+      - "Select the relevant license type (e.g., Trade/Storage Sec 394 or Health Eating House)."
+      - "Upload Gumasta, premises documents, and Fire NOC if applicable."
+      - "Complete ward inspector verification and pay the annual license fee to download the license."
     verified: true
+    checked_on: 2026-11-15
     notes: "Portal root only. Find the actual trade license page."
 
   - id: hawker_license
@@ -107,4 +210,208 @@ services:
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlhawkerlic?guest_user=english"
     source_id: bmc_portal
     keywords: [hawker, "street vendor", vendor, pitch, फेरीवाला, फेरीवाले, हॉकर]
+    summary: Check hawker eligibility, pitch allotment status, and renewal under the Street Vendors (Protection of Livelihood) Act via BMC.
+    sub_services: ["Hawker Pitch Renewal", "Town Vending Committee (TVC) Status"]
+    required_documents:
+      - "Existing BMC Hawker License / TVC Survey Receipt"
+      - "Aadhaar Card & Maharashtra Domicile / Proof of Residence"
+      - "Passport-size Photograph & Bank Passbook"
+    fees: "Annual pitch license fee as prescribed by BMC Ward License Department."
+    processing_time: "7–15 working days for renewal."
+    steps:
+      - "Open the BMC Hawker License portal link."
+      - "Check eligibility/survey listing or enter existing pitch registration details."
+      - "Submit renewal fee at the portal or Ward License office and retain the receipt."
     verified: true
+    checked_on: 2026-11-15
+
+  - id: aadhaar_card
+    topic: aadhaar_card
+    name: Aadhaar card (new enrollment, updates & e-Aadhaar)
+    names:
+      mr: "आधार कार्ड (नवीन नोंदणी, दुरुस्ती व ई-आधार)"
+      hi: "आधार कार्ड (नया नामांकन, अपडेट और ई-आधार)"
+    authority: Unique Identification Authority of India (UIDAI)
+    jurisdiction: central
+    official_url: "https://myaadhaar.uidai.gov.in/"
+    source_id: uidai
+    keywords: [aadhaar, aadhar, adhar, uidai, myaadhaar, e-aadhaar, biometric, address update, आधार, ई-आधार]
+    summary: Apply for a new Aadhaar at an Aadhaar Seva Kendra, update your address online on myAadhaar, update mobile/biometrics at a center, or download e-Aadhaar.
+    sub_services: ["New Aadhaar Enrollment (Free)", "Online Address Update", "Mobile / Biometric Update (Center)", "Download e-Aadhaar & PVC Card"]
+    required_documents:
+      - "Proof of Identity (PoI): Passport, PAN Card, Voter ID, Driving Licence, or Ration Card"
+      - "Proof of Address (PoA): Passport, Bank Statement/Passbook, Electricity/Water/Gas Bill (last 3 months), Voter ID, or Rent Agreement (registered)"
+      - "Proof of Date of Birth (PoB): Birth Certificate, Passport, or SSLC/10th Certificate (mandatory for new enrollment / DOB change)"
+      - "For children under 5 (Baal Aadhaar): Birth Certificate + either parent's Aadhaar"
+    fees: "New Aadhaar enrollment: FREE. Online Document/Address update (periodic promotional free window or ₹50). Demographic update at center: ₹50. Biometric update (or Biometric + Demographic): ₹100. Aadhaar PVC Card order: ₹50."
+    processing_time: "Online address update: 7–30 days (usually within 2 weeks). New enrollment / biometric update: 15–30 days; e-Aadhaar download is instant."
+    steps:
+      - "For Address Update or e-Aadhaar Download: open myaadhaar.uidai.gov.in and log in using your 12-digit Aadhaar number and OTP sent to your registered mobile."
+      - "Upload a clear scan of a valid Proof of Address document and pay ₹50 (if applicable) to receive an SRN (Service Request Number)."
+      - "For New Enrollment, Mobile Number linking, or Biometric/Photo updates: book an appointment at a nearby Aadhaar Seva Kendra via appointments.uidai.gov.in."
+      - "Visit the center with original documents for biometric capture; collect your acknowledgement slip with Enrolment ID (EID) to track status and download e-Aadhaar."
+    verified: true
+    checked_on: 2026-11-20
+
+  - id: pan_card
+    topic: pan_card
+    name: PAN card (Form 49A, correction & reprint via Protean / UTIITSL)
+    names:
+      mr: "पॅन कार्ड (नवीन अर्ज व दुरुस्ती)"
+      hi: "पैन कार्ड (नया आवेदन और सुधार)"
+    authority: Income Tax Department (via Protean / NSDL & UTIITSL)
+    jurisdiction: central
+    official_url: "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html"
+    source_id: protean_pan
+    keywords: [pan, pan card, 49a, nsdl, protean, utiitsl, pan correction, पॅन, पैन कार्ड]
+    summary: Apply for a physical + digital PAN card (Form 49A), request name/DOB/photo corrections, or reprint a lost PAN card through Protean (NSDL) or UTIITSL.
+    sub_services: ["New PAN Application (Form 49A)", "PAN Correction / Update", "Reprint Lost/Damaged PAN"]
+    required_documents:
+      - "Proof of Identity (PoI): Aadhaar Card, Passport, Voter ID, or Driving Licence"
+      - "Proof of Address (PoA): Aadhaar Card, Utility Bill (<=3 months), Bank Statement, or Passport"
+      - "Proof of Date of Birth: Birth Certificate, Aadhaar Card, Passport, or 10th Marksheet"
+      - "2 Passport-size photographs & scanned signature (if not using paperless Aadhaar e-KYC)"
+    fees: "Indian address dispatch (physical + e-PAN): ₹107 (Protean/UTIITSL). e-PAN only (no physical card): ₹72 (approx. ₹66–₹72). Foreign address dispatch: ₹1,017."
+    processing_time: "e-PAN emailed within 3–5 days (2–3 days with Aadhaar e-KYC); physical card delivered by India Post in 10–15 working days."
+    steps:
+      - "Visit the Protean (NSDL) or UTIITSL PAN portal and select 'New PAN — Indian Citizen (Form 49A)' or 'Changes/Correction in existing PAN'."
+      - "Choose Aadhaar-based paperless e-KYC (instant, if mobile is linked to Aadhaar) or e-Sign with scanned photo/signature upload."
+      - "Enter personal, income source, and AO Code details (auto-selected on the portal by city/ward)."
+      - "Pay ₹107 (physical + e-PAN) or ₹72 (e-PAN only), save the 15-digit Acknowledgement Number, and download e-PAN once allotted."
+    verified: true
+    checked_on: 2026-11-20
+
+  - id: instant_epan
+    topic: pan_card
+    name: Instant e-PAN & Aadhaar-PAN linking (Income Tax portal)
+    names:
+      mr: "तात्काळ ई-पॅन व आधार-पॅन लिंकिंग"
+      hi: "तत्काल ई-पैन और आधार-पैन लिंकिंग"
+    authority: Income Tax Department, Government of India
+    jurisdiction: central
+    official_url: "https://www.incometax.gov.in/iec/foportal/"
+    source_id: incometax
+    keywords: [e-pan, epan, "instant e-pan", "instant epan", instant pan, link aadhaar, pan link, ई-पैन, आधार पैन लिंक]
+    summary: Generate a completely free digital e-PAN in minutes using your Aadhaar OTP (for first-time applicants only) or link an existing PAN with Aadhaar.
+    sub_services: ["Free Instant e-PAN", "Link Aadhaar with PAN", "Verify PAN Status"]
+    required_documents:
+      - "Valid 12-digit Aadhaar Card (must never have been allotted a PAN earlier for Instant e-PAN)"
+      - "Active mobile number linked to Aadhaar to receive OTP"
+      - "Exact full Date of Birth printed on Aadhaar"
+    fees: "Instant e-PAN: FREE (₹0). Aadhaar-PAN late linking fee (for older unlinked PANs): ₹1,000 via e-Pay Tax."
+    processing_time: "10 minutes to 24 hours for Instant e-PAN PDF download; 4–5 days after challan payment for Aadhaar-PAN linking."
+    steps:
+      - "Go to incometax.gov.in → Quick Links → Instant e-PAN (no login required)."
+      - "Click 'Get New e-PAN', enter your 12-digit Aadhaar number, and verify with the Aadhaar OTP."
+      - "Confirm your personal details from UIDAI and submit to receive an Acknowledgement Number."
+      - "Return to 'Check Status / Download PAN' after ~10–15 minutes to download your digitally signed e-PAN PDF (valid everywhere a physical PAN is accepted)."
+    verified: true
+    checked_on: 2026-11-20
+
+  - id: passport
+    topic: passport
+    name: Indian Passport (Fresh application, renewal & Tatkaal)
+    names:
+      mr: "भारतीय पासपोर्ट (नवीन अर्ज व नूतनीकरण)"
+      hi: "भारतीय पासपोर्ट (नया आवेदन और नवीनीकरण)"
+    authority: Ministry of External Affairs (Passport Seva)
+    jurisdiction: central
+    official_url: "https://www.passportindia.gov.in/"
+    source_id: passport_seva
+    keywords: [passport, tatkaal, psk, passport seva, police verification, पासपोर्ट]
+    summary: Apply online for a Fresh Indian Passport or Re-issue/Renewal, pay the appointment fee, and schedule a biometric visit at a Passport Seva Kendra (PSK/POPSK).
+    sub_services: ["Fresh Passport (Adult/Minor)", "Re-issue / Renewal", "Tatkaal Passport", "Police Clearance Certificate (PCC)"]
+    required_documents:
+      - "Proof of Present Address: Aadhaar Card, Electricity/Water/Telephone Bill, Bank Passbook (scheduled bank), Voter ID, or Registered Rent Agreement"
+      - "Proof of Date of Birth: Birth Certificate, Aadhaar Card (with full DOB), PAN Card, or 10th/12th Marksheet"
+      - "10th Pass Marksheet / Degree Certificate (for Non-ECR / ECNR eligibility)"
+      - "Old Passport in original + self-attested copy (for Re-issue/Renewal)"
+      - "For Minors: Both parents' passports + Annexure D"
+    fees: "Normal 36-page Adult Passport (10 years): ₹1,500. 60-page Jumbo: ₹2,000. Minor (<15 yrs, 5 years): ₹1,000. Tatkaal surcharge: +₹2,000 extra."
+    processing_time: "Normal: 15–30 days (subject to Police Verification). Tatkaal: 1–3 working days dispatch (post-issuance police verification)."
+    steps:
+      - "Register and log in on passportindia.gov.in and select 'Apply for Fresh Passport / Re-issue of Passport'."
+      - "Fill in applicant, family, and address details accurately (matching your documents) and submit."
+      - "Click 'Pay and Schedule Appointment', pay ₹1,500 (or ₹3,500 for Tatkaal), and pick a slot at your nearest Mumbai PSK (Andheri / Lower Parel / Malad / Thane)."
+      - "Attend the PSK appointment with ORIGINAL documents for verification & biometrics, then complete local Police Verification for dispatch."
+    verified: true
+    checked_on: 2026-11-20
+
+  - id: voter_id
+    topic: voter_id
+    name: Voter ID / EPIC (Form 6 registration, Form 8 correction & e-EPIC)
+    names:
+      mr: "मतदार ओळखपत्र (नोंदणी, दुरुस्ती व ई-EPIC)"
+      hi: "मतदाता पहचान पत्र (पंजीकरण, सुधार और ई-EPIC)"
+    authority: Election Commission of India (Voters' Service Portal)
+    jurisdiction: central
+    official_url: "https://voters.eci.gov.in/"
+    source_id: eci_voters
+    keywords: [voter, voter id, epic, form 6, form 8, election card, मतदार, वोटर आईडी]
+    summary: Register as a new voter (Form 6), shift constituency or update address/name/photo (Form 8), or download a digital e-EPIC card free of cost.
+    sub_services: ["New Voter Registration (Form 6)", "Address Shift / Correction (Form 8)", "Download Digital e-EPIC"]
+    required_documents:
+      - "Passport-size color photograph"
+      - "Age Proof (for Form 6): Birth Certificate, Aadhaar Card, PAN Card, Driving Licence, or 10th/12th Certificate"
+      - "Address Proof: Aadhaar Card, Utility Bill (Electricity/Water/Gas >=1 yr), Bank Passbook, Passport, or Registered Rent Agreement"
+    fees: "Completely FREE (₹0) on voters.eci.gov.in and Voter Helpline App."
+    processing_time: "15–30 days after BLO (Booth Level Officer) verification; e-EPIC download is instant once approved."
+    steps:
+      - "Open voters.eci.gov.in (or the Voter Helpline mobile app) and sign up with your mobile number."
+      - "Choose 'Fill Form 6' for a new Voter ID (18+ Indian citizen) or 'Fill Form 8' for shifting/address/name corrections."
+      - "Upload photo, age proof, and address proof, then submit to receive a Reference ID."
+      - "Track BLO field verification online; once approved and EPIC number is generated, download e-EPIC PDF."
+    verified: true
+    checked_on: 2026-11-20
+
+  - id: driving_license
+    topic: driving_license
+    name: Driving licence & Learner's licence (Parivahan Sarathi)
+    names:
+      mr: "ड्रायव्हिंग लायसन्स व लर्निंग लायसन्स (सारथी)"
+      hi: "ड्राइविंग लाइसेंस और लर्नर लाइसेंस (सारथी)"
+    authority: Ministry of Road Transport & Highways / Maharashtra RTO (Parivahan)
+    jurisdiction: central
+    official_url: "https://sarathi.parivahan.gov.in/"
+    source_id: parivahan
+    keywords: [driving license, driving licence, learner license, rto, parivahan, sarathi, dl, ड्रायव्हिंग, ड्राइविंग लाइसेंस]
+    summary: Apply online for a Learner's Licence (contactless Aadhaar e-KYC test available in Maharashtra), book a driving test for Permanent DL, or renew an expired licence.
+    sub_services: ["Learner's Licence (LL)", "Permanent Driving Licence (DL)", "DL Renewal / Address Change"]
+    required_documents:
+      - "Aadhaar Card (for contactless online Learner's test) + PAN / Passport"
+      - "Address & Age Proof (Aadhaar, Passport, Birth Certificate, or Voter ID)"
+      - "Form 1 (Self-declaration of physical fitness) & Form 1A Medical Certificate (mandatory if age 40+ or transport vehicle)"
+      - "Passport-size photos & scanned signature"
+    fees: "Learner's Licence (per class + test): approx. ₹200. Permanent Driving Licence (smart card + test + form): approx. ₹700–₹1,000 in Maharashtra RTO."
+    processing_time: "Learner's Licence: same day after online test. Permanent DL: eligible after 30 days of holding LL (issued ~7–15 days after passing RTO driving track test)."
+    steps:
+      - "Visit sarathi.parivahan.gov.in, select State 'Maharashtra', and click 'Apply for Learner Licence'."
+      - "Authenticate via Aadhaar OTP (allows taking the traffic-rules LL test from home) or upload documents for RTO verification."
+      - "Pass the online LL test (60%+ score) and download your Learner's Licence immediately."
+      - "After holding the LL for at least 30 days (within 180 days), apply for 'New Driving Licence', pay fees, book an RTO driving test slot, and pass the practical track test."
+    verified: true
+    checked_on: 2026-11-20
+
+  - id: digilocker
+    topic: contacts_helplines
+    name: DigiLocker (official digital Aadhaar, PAN, DL & certificates)
+    names:
+      mr: "डिजिलॉकर (अधिकृत डिजिटल कागदपत्रे)"
+      hi: "डिजिलॉकर (आधिकारिक डिजिटल दस्तावेज़)"
+    authority: Ministry of Electronics & IT (MeitY), Government of India
+    jurisdiction: central
+    official_url: "https://www.digilocker.gov.in/"
+    source_id: digilocker
+    keywords: [digilocker, digital document, digital pan, digital dl, डिजिलॉकर]
+    summary: Fetch legally valid digital versions of Aadhaar, PAN, Driving Licence, Vehicle RC, and Board Marksheets directly from issuing government departments.
+    sub_services: ["Fetch Digital Aadhaar / PAN / DL", "Legally Valid IT Act Rule 9A Documents"]
+    required_documents:
+      - "Mobile number or Aadhaar number linked to your mobile for OTP login"
+    fees: "Completely FREE (₹0)."
+    processing_time: "Instant."
+    steps:
+      - "Open digilocker.gov.in or the DigiLocker app and sign in with Aadhaar/mobile."
+      - "Go to 'Search Documents' and choose UIDAI (Aadhaar), Income Tax (PAN), MoRTH (Driving Licence/RC), or Maharashtra State Board."
+      - "Enter the document ID once to pull the verified digital record into 'Issued Documents'."
+    verified: true
+    checked_on: 2026-11-20

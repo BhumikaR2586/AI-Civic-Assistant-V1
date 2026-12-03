@@ -91,3 +91,43 @@ topics:
     keywords: [license, licence, trade, hawker, vendor, gumasta, shop, establishment, परवाना, लाइसेंस, गुमास्ता, फेरीवाला]
     example_questions:
       - How do I get a trade license?
+
+  - id: aadhaar_card
+    name: Aadhaar card & updates
+    names: {mr: "आधार कार्ड व दुरुस्ती", hi: "आधार कार्ड और अपडेट"}
+    description: New Aadhaar enrollment, address/mobile update, biometric update, and e-Aadhaar download.
+    keywords: [aadhaar, aadhar, adhar, uidai, myaadhaar, e-aadhaar, biometric, आधार, आधार कार्ड, ई-आधार]
+    example_questions:
+      - What documents are needed for Aadhaar address update?
+
+  - id: pan_card
+    name: PAN card & linking
+    names: {mr: "पॅन कार्ड व लिंकिंग", hi: "पैन कार्ड और लिंकिंग"}
+    description: New PAN application (Form 49A), instant e-PAN, correction, and Aadhaar-PAN linking.
+    keywords: [pan, pan card, e-pan, epan, 49a, nsdl, protean, utiitsl, पॅन, पैन, पैन कार्ड, पॅन कार्ड]
+    example_questions:
+      - How do I apply for a new PAN card?
+
+  - id: passport
+    name: Passport Seva
+    names: {mr: "पासपोर्ट सेवा", hi: "पासपोर्ट सेवा"}
+    description: Fresh Indian passport, renewal/re-issue, Tatkaal scheme, and police verification.
+    keywords: [passport, tatkaal, psk, passport seva, पासपोर्ट, पारपत्र]
+    example_questions:
+      - What documents and fees are required for a fresh passport?
+
+  - id: voter_id
+    name: Voter ID (EPIC)
+    names: {mr: "मतदार ओळखपत्र (EPIC)", hi: "मतदाता पहचान पत्र (EPIC)"}
+    description: New voter registration (Form 6), address/detail correction (Form 8), and e-EPIC download.
+    keywords: [voter, voter id, epic, form 6, form 8, election card, मतदार, मतदान कार्ड, वोटर आईडी]
+    example_questions:
+      - How do I register for a new Voter ID?
+
+  - id: driving_license
+    name: Driving licence (Sarathi)
+    names: {mr: "ड्रायव्हिंग लायसन्स (सारथी)", hi: "ड्राइविंग लाइसेंस (सारथी)"}
+    description: Learner's licence, permanent driving licence, renewal, and RTO slot booking via Parivahan.
+    keywords: [driving license, driving licence, learner license, learner licence, rto, parivahan, sarathi, dl, ड्रायव्हिंग, ड्राइविंग लाइसेंस, लर्निंग लाइसेंस]
+    example_questions:
+      - How do I apply for a learner's and permanent driving licence?

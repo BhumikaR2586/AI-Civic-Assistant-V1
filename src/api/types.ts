@@ -2,9 +2,23 @@ export type Language = "en" | "mr" | "hi";
 export interface Source { title: string; url: string; retrieved_at: string | null; verified: boolean }
 export interface Channel { name: string; url: string | null; instructions: string; verified: boolean }
 export interface ServiceInfo {
-  id: string; name: string; authority: string;
-  jurisdiction: "bmc" | "maharashtra"; official_url: string; verified: boolean;
+  id: string;
+  topic?: string;
+  name: string;
+  authority: string;
+  jurisdiction: "bmc" | "maharashtra" | "central";
+  official_url: string;
+  verified: boolean;
+  summary?: string;
+  required_documents?: string[];
+  fees?: string;
+  processing_time?: string;
+  steps?: string[];
+  sub_services?: string[];
+  checked_on?: string | null;
 }
+
+export interface ServicesResponse { services: ServiceInfo[] }
 
 export interface Topic {
   id: string; name: string; description: string;
@@ -14,10 +28,18 @@ export interface TopicsResponse { topics: Topic[] }
 
 export type AskStatus = "answered" | "insufficient_evidence" | "unsupported_topic";
 export type AskIntent = "information" | "complaint" | "unsupported";
-export interface AskRequest { question: string; language?: Language }
+export interface ChatTurn { role: "user" | "assistant"; content: string }
+export interface AskRequest {
+  question: string;
+  language?: Language;
+  session_id?: string;
+  history?: ChatTurn[];
+}
 export interface AskResponse {
   status: AskStatus; intent: AskIntent; answer: string | null; topic_id: string | null;
   language: Language; sources: Source[]; services: ServiceInfo[]; steps: string[];
+  follow_up_suggestions?: string[];
+  session_id?: string | null;
   official_channel: Channel | null; disclaimer: string; is_mock: boolean;
 }
 

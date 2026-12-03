@@ -17,10 +17,17 @@ class Service(BaseModel):
     name: str
     names: dict[str, str] = Field(default_factory=dict)
     authority: str
-    jurisdiction: Literal["bmc", "maharashtra"]
+    jurisdiction: Literal["bmc", "maharashtra", "central"]
     official_url: str
     source_id: str
     keywords: list[str] = Field(default_factory=list)
+    summary: str = ""
+    summaries: dict[str, str] = Field(default_factory=dict)
+    required_documents: list[str] = Field(default_factory=list)
+    fees: str = ""
+    processing_time: str = ""
+    steps: list[str] = Field(default_factory=list)
+    sub_services: list[str] = Field(default_factory=list)
     verified: bool = False
     checked_on: date | None = None
     notes: str = ""
@@ -34,6 +41,9 @@ class Service(BaseModel):
 
     def display_name(self, lang: str) -> str:
         return self.names.get(lang) or self.name
+
+    def display_summary(self, lang: str) -> str:
+        return self.summaries.get(lang) or self.summary
 
 
 class ServiceCatalog:

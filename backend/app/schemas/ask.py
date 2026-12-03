@@ -8,9 +8,16 @@ AskStatus = Literal["answered", "insufficient_evidence", "unsupported_topic"]
 AskIntent = Literal["information", "complaint", "unsupported"]
 
 
+class ChatTurn(RequestModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=2000)
+
+
 class AskRequest(RequestModel):
     question: str = Field(min_length=1, max_length=1000)
     language: Language | None = None
+    session_id: str | None = Field(default=None, max_length=64)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=12)
 
 
 class AskResponse(BaseModel):
@@ -22,6 +29,8 @@ class AskResponse(BaseModel):
     sources: list[Source]
     services: list[ServiceInfo] = Field(default_factory=list)
     steps: list[str] = Field(default_factory=list)
+    follow_up_suggestions: list[str] = Field(default_factory=list)
+    session_id: str | None = None
     official_channel: Channel | None = None
     disclaimer: str
     is_mock: bool = False

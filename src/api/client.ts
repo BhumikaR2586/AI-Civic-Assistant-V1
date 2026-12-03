@@ -92,7 +92,19 @@ function qs(params: Record<string, string | undefined>): string {
 export const api = {
   topics: (lang?: T.Language) =>
     request<T.TopicsResponse>(`/api/v1/topics${lang ? `?lang=${lang}` : ""}`),
+  services: (filters: {
+    lang?: T.Language;
+    jurisdiction?: "bmc" | "maharashtra" | "central";
+    topic?: string;
+    q?: string;
+  } = {}) => request<T.ServicesResponse>(`/api/v1/services${qs(filters)}`),
+  service: (id: string, lang?: T.Language) =>
+    request<T.ServiceInfo>(`/api/v1/services/${encodeURIComponent(id)}${qs({ lang })}`),
   ask: (b: T.AskRequest) => post<T.AskResponse>("/api/v1/ask", b),
+  askHistory: (sessionId: string) =>
+    request<{ session_id: string; language: T.Language; messages: Array<{ id: number; role: string; content: string; intent: string | null; topic_id: string | null; created_at: string }> }>(
+      `/api/v1/ask/history/${encodeURIComponent(sessionId)}`,
+    ),
   analyze: (b: T.AnalyzeRequest) => post<T.AnalyzeResponse>("/api/v1/complaints/analyze", b),
   draft: (b: T.DraftRequest) => post<T.DraftResponse>("/api/v1/complaints/draft", b),
   submitComplaint: (b: T.ComplaintCreateRequest) => post<T.ComplaintOut>("/api/v1/complaints", b),

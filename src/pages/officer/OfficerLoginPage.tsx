@@ -5,15 +5,6 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/TextField";
 
-const DEMO_ACCOUNTS = [
-  { email: "roads.officer@civic.local", label: "Roads & Traffic Officer" },
-  { email: "waste.officer@civic.local", label: "Solid Waste Officer" },
-  { email: "drainage.officer@civic.local", label: "Storm Water Drains Officer" },
-  { email: "water.officer@civic.local", label: "Water Supply Officer" },
-  { email: "lights.officer@civic.local", label: "Streetlights Officer" },
-  { email: "admin@civic.local", label: "Civic Nodal Admin (All Depts)" },
-];
-
 export function OfficerLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -38,11 +29,11 @@ export function OfficerLoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-5 py-4">
+    <div className="mx-auto max-w-md space-y-5 py-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Department Officer Sign In</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Access complaints, map locations, and status workflows assigned to your civic department.
+          Sign in with your department credentials to view, map, and update assigned complaints.
         </p>
       </div>
 
@@ -54,7 +45,7 @@ export function OfficerLoginPage() {
             label="Department Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="roads.officer@civic.local"
+            placeholder="officer@department.gov.in"
             required
           />
           <TextField
@@ -76,28 +67,6 @@ export function OfficerLoginPage() {
             Sign In to Officer Portal
           </Button>
         </form>
-      </Card>
-
-      <Card className="space-y-2.5 bg-slate-50">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-          Demo Accounts (Password: <span className="font-mono text-slate-900">officer123</span>)
-        </p>
-        <div className="grid gap-1.5">
-          {DEMO_ACCOUNTS.map((acc) => (
-            <button
-              key={acc.email}
-              type="button"
-              onClick={() => {
-                setEmail(acc.email);
-                setPassword("officer123");
-              }}
-              className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs hover:border-primary-300 hover:bg-primary-50"
-            >
-              <span className="font-medium text-slate-800">{acc.label}</span>
-              <span className="font-mono text-slate-500">{acc.email}</span>
-            </button>
-          ))}
-        </div>
       </Card>
     </div>
   );

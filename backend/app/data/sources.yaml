@@ -46,3 +46,80 @@ sources:
     languages: [en, mr]
     verified: false
     notes: "TO VERIFY which authority runs this and its exact host."
+
+  - id: uidai
+    name: UIDAI (Unique Identification Authority of India)
+    host: uidai.gov.in
+    path_prefixes: ["/"]
+    topics: [aadhaar_card]
+    languages: [en, hi, mr]
+    include_subdomains: true
+    verified: true
+    notes: "Official Aadhaar portal (uidai.gov.in and myaadhaar.uidai.gov.in)."
+
+  - id: incometax
+    name: Income Tax Department of India
+    host: www.incometax.gov.in
+    path_prefixes: ["/"]
+    topics: [pan_card]
+    languages: [en, hi]
+    include_subdomains: true
+    verified: true
+    notes: "Official e-Filing & Instant e-PAN portal."
+
+  - id: protean_pan
+    name: Protean (NSDL) e-Gov PAN Services
+    host: www.onlineservices.nsdl.com
+    path_prefixes: ["/"]
+    topics: [pan_card]
+    languages: [en]
+    verified: true
+    notes: "Official authorized PAN application portal."
+
+  - id: utiitsl_pan
+    name: UTIITSL PAN Online Portal
+    host: www.pan.utiitsl.com
+    path_prefixes: ["/"]
+    topics: [pan_card]
+    languages: [en]
+    verified: true
+    notes: "Official authorized UTIITSL PAN application portal."
+
+  - id: passport_seva
+    name: Passport Seva (Ministry of External Affairs)
+    host: www.passportindia.gov.in
+    path_prefixes: ["/"]
+    topics: [passport]
+    languages: [en, hi]
+    include_subdomains: true
+    verified: true
+    notes: "Official Indian Passport portal."
+
+  - id: eci_voters
+    name: Election Commission of India — Voters' Service Portal
+    host: voters.eci.gov.in
+    path_prefixes: ["/"]
+    topics: [voter_id]
+    languages: [en, hi]
+    verified: true
+    notes: "Official National Voters' Service portal."
+
+  - id: parivahan
+    name: Parivahan Sewa (Ministry of Road Transport & Highways)
+    host: parivahan.gov.in
+    path_prefixes: ["/"]
+    topics: [driving_license]
+    languages: [en, hi]
+    include_subdomains: true
+    verified: true
+    notes: "Official Sarathi / Vahan driving licence portal."
+
+  - id: digilocker
+    name: DigiLocker (MeitY, Government of India)
+    host: www.digilocker.gov.in
+    path_prefixes: ["/"]
+    topics: ["*"]
+    languages: [en, hi]
+    include_subdomains: true
+    verified: true
+    notes: "Official digital document wallet."

@@ -146,27 +146,50 @@ class RuleBasedAskService:
             )
             for s in services
         ]
-        # A BMC helpline is only relevant for BMC services, not state ones.
+        # A BMC helpline is only relevant for BMC services, not state/central ones.
         all_bmc = all(s.jurisdiction == "bmc" for s in services)
+        primary = services[0]
+        steps = (
+            primary.steps
+            if len(services) == 1 and primary.steps
+            else [t(lang, "step_1"), t(lang, "step_2"), t(lang, "step_3")]
+        )
+        follow_ups = (
+            [
+                f"What documents are required for {primary.display_name(lang)}?",
+                f"What are the fees and processing time?",
+            ]
+            if lang == "en" and len(services) == 1
+            else []
+        )
         return AskResponse(
             status="answered",
             intent="information",
             answer="\n\n".join(parts),
-            topic_id=services[0].topic,
+            topic_id=primary.topic,
             sources=sources,
             services=[
                 ServiceInfo(
                     id=s.id,
+                    topic=s.topic,
                     name=s.display_name(lang),
                     authority=s.authority,
                     jurisdiction=s.jurisdiction,
                     official_url=s.official_url,
                     verified=s.verified,
+                    summary=s.display_summary(lang),
+                    required_documents=s.required_documents,
+                    fees=s.fees,
+                    processing_time=s.processing_time,
+                    steps=s.steps,
+                    sub_services=s.sub_services,
+                    checked_on=s.checked_on,
                 )
                 for s in services
             ],
-            steps=[t(lang, "step_1"), t(lang, "step_2"), t(lang, "step_3")],
-            official_channel=self._general_channel(services[0].topic, lang) if all_bmc else None,
+            steps=steps,
+            follow_up_suggestions=follow_ups,
+            official_channel=self._general_channel(primary.topic, lang) if all_bmc else None,
             **base,
         )
 

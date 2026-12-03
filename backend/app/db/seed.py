@@ -73,8 +73,10 @@ def sync_departments(db: Session, topics: TopicRegistry) -> None:
         db.commit()
 
 
-def seed_demo_data(db: Session, topics: TopicRegistry) -> dict[str, int]:
-    """Idempotently seed demo officers and sample Mumbai complaints."""
+def seed_demo_data(
+    db: Session, topics: TopicRegistry, *, include_sample_complaints: bool = False
+) -> dict[str, int]:
+    """Idempotently seed departments and officer accounts (and optional sample complaints for tests)."""
     sync_departments(db, topics)
     created_users = 0
     officers_by_dept: dict[str, User] = {}
@@ -97,91 +99,91 @@ def seed_demo_data(db: Session, topics: TopicRegistry) -> dict[str, int]:
         if dept_id:
             officers_by_dept[dept_id] = user
 
-    existing_demo_count = db.execute(
-        select(Complaint.id).where(Complaint.is_demo.is_(True))
-    ).first()
     created_complaints = 0
-
-    if existing_demo_count is None:
-        now = datetime.now(timezone.utc)
-        for idx, item in enumerate(DEMO_COMPLAINTS, start=1):
-            (
-                topic_id,
-                title,
-                desc,
-                loc_text,
-                landmark,
-                lat,
-                lng,
-                status,
-                priority,
-                hours_ago,
-            ) = item
-            officer = officers_by_dept.get(topic_id)
-            created_at = now - timedelta(hours=hours_ago)
-            resolved_at = created_at + timedelta(hours=14) if status == "resolved" else None
-            ref = f"MCA-{now.year}-{1000 + idx:04d}"
-            c = Complaint(
-                reference_no=ref,
-                topic_id=topic_id,
-                department_id=topic_id,
-                title=title,
-                description=desc,
-                location_text=loc_text,
-                landmark=landmark,
-                ward=detect_ward(loc_text, lat, lng),
-                latitude=lat,
-                longitude=lng,
-                status=status,
-                priority=priority,
-                language="en",
-                citizen_name="Mumbai Citizen",
-                assigned_officer_id=officer.id if status in ("assigned", "in_progress", "resolved") and officer else None,
-                is_demo=True,
-                created_at=created_at,
-                updated_at=resolved_at or created_at,
-                resolved_at=resolved_at,
-            )
-            db.add(c)
-            db.flush()
-            db.add(
-                ComplaintUpdate(
-                    complaint_id=c.id,
-                    actor_name="Mumbai Citizen",
-                    actor_role="citizen",
-                    old_status=None,
-                    new_status="submitted",
-                    note="Submitted via Mumbai Civic Assistant.",
+    if include_sample_complaints:
+        existing_demo_count = db.execute(
+            select(Complaint.id).where(Complaint.is_demo.is_(True))
+        ).first()
+        if existing_demo_count is None:
+            now = datetime.now(timezone.utc)
+            for idx, item in enumerate(DEMO_COMPLAINTS, start=1):
+                (
+                    topic_id,
+                    title,
+                    desc,
+                    loc_text,
+                    landmark,
+                    lat,
+                    lng,
+                    status,
+                    priority,
+                    hours_ago,
+                ) = item
+                officer = officers_by_dept.get(topic_id)
+                created_at = now - timedelta(hours=hours_ago)
+                resolved_at = created_at + timedelta(hours=14) if status == "resolved" else None
+                ref = f"MCA-{now.year}-{1000 + idx:04d}"
+                c = Complaint(
+                    reference_no=ref,
+                    topic_id=topic_id,
+                    department_id=topic_id,
+                    title=title,
+                    description=desc,
+                    location_text=loc_text,
+                    landmark=landmark,
+                    ward=detect_ward(loc_text, lat, lng),
+                    latitude=lat,
+                    longitude=lng,
+                    status=status,
+                    priority=priority,
+                    language="en",
+                    citizen_name="Mumbai Citizen",
+                    assigned_officer_id=officer.id if status in ("assigned", "in_progress", "resolved") and officer else None,
+                    is_demo=True,
                     created_at=created_at,
+                    updated_at=resolved_at or created_at,
+                    resolved_at=resolved_at,
                 )
-            )
-            if status in ("assigned", "in_progress", "resolved") and officer:
+                db.add(c)
+                db.flush()
                 db.add(
                     ComplaintUpdate(
                         complaint_id=c.id,
-                        actor_name=officer.full_name,
-                        actor_role="officer",
-                        actor_user_id=officer.id,
-                        old_status="submitted",
-                        new_status="in_progress" if status != "assigned" else "assigned",
-                        note="Assigned for ward field inspection.",
-                        created_at=created_at + timedelta(hours=2),
+                        actor_name="Mumbai Citizen",
+                        actor_role="citizen",
+                        old_status=None,
+                        new_status="submitted",
+                        note="Submitted via Mumbai Civic Assistant.",
+                        created_at=created_at,
                     )
                 )
-            if status == "resolved" and officer:
-                db.add(
-                    ComplaintUpdate(
-                        complaint_id=c.id,
-                        actor_name=officer.full_name,
-                        actor_role="officer",
-                        actor_user_id=officer.id,
-                        old_status="in_progress",
-                        new_status="resolved",
-                        note="Work completed and verified on site.",
-                        created_at=resolved_at,
+                if status in ("assigned", "in_progress", "resolved") and officer:
+                    db.add(
+                        ComplaintUpdate(
+                            complaint_id=c.id,
+                            actor_name=officer.full_name,
+                            actor_role="officer",
+                            actor_user_id=officer.id,
+                            old_status="submitted",
+                            new_status="in_progress" if status != "assigned" else "assigned",
+                            note="Assigned for ward field inspection.",
+                            created_at=created_at + timedelta(hours=2),
+                        )
                     )
-                )
-            created_complaints += 1
+                if status == "resolved" and officer:
+                    db.add(
+                        ComplaintUpdate(
+                            complaint_id=c.id,
+                            actor_name=officer.full_name,
+                            actor_role="officer",
+                            actor_user_id=officer.id,
+                            old_status="in_progress",
+                            new_status="resolved",
+                            note="Work completed and verified on site.",
+                            created_at=resolved_at,
+                        )
+                    )
+                created_complaints += 1
 
     db.commit()
     return {"users_created": created_users, "complaints_created": created_complaints}

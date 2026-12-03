@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
+import { HomePage } from '@/pages/HomePage'
 import { AskPage } from '@/pages/AskPage'
 import { ComplaintPage } from '@/pages/ComplaintPage'
 import { TrackComplaintPage } from '@/pages/TrackComplaintPage'
@@ -17,7 +18,7 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppShell />,
     children: [
-      { index: true, element: <PlaceholderPage titleKey="nav.home" /> },
+      { index: true, element: <HomePage /> },
       { path: 'ask', element: <AskPage /> },
       { path: 'report', element: <ComplaintPage /> },
       { path: 'complaints', element: <ComplaintPage /> },

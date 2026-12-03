@@ -3,7 +3,7 @@ from app.db.seed import DEMO_PASSWORD, seed_demo_data
 
 def _seed(app):
     with app.state.session_factory() as db:
-        seed_demo_data(db, app.state.topics)
+        seed_demo_data(db, app.state.topics, include_sample_complaints=True)
 
 
 def _login(client, email: str, password: str = DEMO_PASSWORD) -> str:
