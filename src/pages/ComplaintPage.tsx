@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { api, errorMessage } from "../api/client";
 import type { Channel, DraftResponse, Language, Topic } from "../api/types";
+import { useTranslation } from "@/i18n/useTranslation";
 
 const en = {
   title: "Prepare a complaint",
@@ -124,7 +125,7 @@ function ChannelBox({ ch, L }: { ch: Channel; L: Labels }) {
 export function ComplaintPage() {
   const nav = useLocation().state as { description?: string; language?: Language } | null;
 
-  const [lang, setLang] = useState<Language>(nav?.language ?? "en");
+  const { language: lang, setLanguage: setLang } = useTranslation();
   const [description, setDescription] = useState(nav?.description ?? "");
   const [location, setLocation] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -141,6 +142,12 @@ export function ComplaintPage() {
   const [copied, setCopied] = useState(false);
 
   const L = LABELS[lang];
+
+  useEffect(() => {
+    if (nav?.language) {
+      setLang(nav.language);
+    }
+  }, [nav?.language, setLang]);
 
   useEffect(() => {
     api

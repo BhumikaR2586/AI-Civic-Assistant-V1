@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError } from "../api/client";
 import type { AskResponse, Language, Topic } from "../api/types";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "@/i18n/useTranslation";
 
 const en = {
   title: "Ask about a city service",
@@ -17,6 +18,7 @@ const en = {
   channel: "Official channel",
   checked: "checked",
   language: "Language",
+  prepareComplaint: "Prepare a complaint draft",
 };
 type Labels = typeof en;
 
@@ -36,6 +38,7 @@ const LABELS: Record<Language, Labels> = {
     channel: "अधिकृत माध्यम",
     checked: "तपासले",
     language: "भाषा",
+    prepareComplaint: "तक्रारीचा मसुदा तयार करा",
   },
   hi: {
     title: "शहर की सेवा के बारे में पूछें",
@@ -51,6 +54,7 @@ const LABELS: Record<Language, Labels> = {
     channel: "आधिकारिक माध्यम",
     checked: "जाँचा",
     language: "भाषा",
+    prepareComplaint: "शिकायत का मसौदा तैयार करें",
   },
 };
 
@@ -72,7 +76,7 @@ function Badge({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
 }
 
 export function AskPage() {
-  const [lang, setLang] = useState<Language>("en");
+  const { language: lang, setLanguage: setLang } = useTranslation();
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -80,10 +84,10 @@ export function AskPage() {
   const [topics, setTopics] = useState<Topic[]>([]);
   const L = LABELS[lang];
   const navigate = useNavigate();
-  
+
   useEffect(() => {
-    api.topics().then((r) => setTopics(r.topics)).catch(() => setTopics([]));
-  }, []);
+    api.topics(lang).then((r) => setTopics(r.topics)).catch(() => setTopics([]));
+  }, [lang]);
 
   async function submit(q: string) {
     const text = q.trim();
@@ -227,11 +231,11 @@ export function AskPage() {
             </div>
           )}
 
-                    {result.intent === "complaint" && (
+          {result.intent === "complaint" && (
             <button
               type="button"
               onClick={() =>
-                navigate("/complaint", { state: { description: question, language: lang } })
+                navigate("/complaints", { state: { description: question, language: lang } })
               }
               className="rounded bg-blue-600 px-4 py-2 text-white"
             >
