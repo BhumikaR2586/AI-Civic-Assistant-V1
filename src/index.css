@@ -3,17 +3,34 @@
 @tailwind utilities;
 
 @layer base {
-  :root { color-scheme: light; }
-  html { -webkit-text-size-adjust: 100%; }
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-[#F6F8FB] text-slate-900 antialiased selection:bg-primary-100 selection:text-primary-900;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   /* Devanagari gets more line-height so matras don't collide. */
-  :lang(hi), :lang(mr) {
+  :lang(hi),
+  :lang(mr) {
     font-family: 'Noto Sans Devanagari', Inter, system-ui, sans-serif;
     line-height: 1.75;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  }
+
+  :lang(hi) h1, :lang(hi) h2, :lang(hi) h3,
+  :lang(mr) h1, :lang(mr) h2, :lang(mr) h3 {
+    font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', Inter, sans-serif;
   }
 
   /* Global, visible focus ring — never remove it. */
@@ -30,4 +47,38 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Subtle custom scrollbars for panels & lists */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.65);
+}
+
+/* Polished Leaflet integration */
+.leaflet-container {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  z-index: 1;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 0.875rem !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16), 0 4px 10px -2px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid #e2e8f0;
+}
+.leaflet-popup-tip {
+  box-shadow: none !important;
+}
+.leaflet-control-zoom a {
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
 }

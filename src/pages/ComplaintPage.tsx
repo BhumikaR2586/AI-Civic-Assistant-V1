@@ -14,6 +14,21 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { LocationPickerMap, type PickedLocation } from "@/components/map/LocationPickerMap";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  BuildingIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  ClipboardIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  MapPinIcon,
+  PlusIcon,
+  SearchIcon,
+  SparklesIcon,
+} from "@/components/icons";
 
 const en = {
   title: "Civic Complaints",
@@ -27,9 +42,9 @@ const en = {
   trackPlaceholder: "Enter reference ID (e.g. MCA-2026-1001)",
   trackBtn: "Track Complaint",
   recentTracks: "Recent submissions in this browser",
-  sectionIssue: "1. Describe the issue",
-  sectionLocation: "2. Location & map pin",
-  sectionContact: "3. Contact details (optional)",
+  sectionIssue: "Describe the issue",
+  sectionLocation: "Location & map pin",
+  sectionContact: "Contact details (optional)",
   gpsBadge: "Auto-filled from GPS",
   mapBadge: "Auto-filled from map",
   description: "What is the problem?",
@@ -64,7 +79,7 @@ const en = {
   open: "Open official page",
   language: "Language",
   submittedTitle: "Complaint Logged for Department Action",
-  trackNow: "Open live status tracker →",
+  trackNow: "Open live status tracker",
 };
 type Labels = typeof en;
 
@@ -81,9 +96,9 @@ const LABELS: Record<Language, Labels> = {
     trackHeading: "नोंदवलेल्या तक्रारीचा मागोवा घ्या",
     trackHint: "थेट स्थिती, विभाग आणि नकाशा पाहण्यासाठी तुमचा संदर्भ क्रमांक (उदा. MCA-2026-1001) टाका.",
     trackBtn: "तक्रार ट्रॅक करा",
-    sectionIssue: "१. समस्येचे वर्णन",
-    sectionLocation: "२. ठिकाण आणि नकाशा पिन",
-    sectionContact: "३. संपर्क तपशील (ऐच्छिक)",
+    sectionIssue: "समस्येचे वर्णन",
+    sectionLocation: "ठिकाण आणि नकाशा पिन",
+    sectionContact: "संपर्क तपशील (ऐच्छिक)",
     description: "समस्या काय आहे?",
     descriptionPh: "उदा. माझ्या घराजवळ मोठा खड्डा आहे",
     location: "ठिकाण कुठे आहे? (परिसर, रस्ता)",
@@ -121,9 +136,9 @@ const LABELS: Record<Language, Labels> = {
     trackHeading: "अपनी शिकायत ट्रैक करें",
     trackHint: "विभाग, मैप पिन और ताज़ा स्थिति देखने के लिए अपना रेफ़रेंस नंबर (जैसे MCA-2026-1001) दर्ज करें।",
     trackBtn: "शिकायत ट्रैक करें",
-    sectionIssue: "१. समस्या का विवरण",
-    sectionLocation: "२. स्थान और मैप पिन",
-    sectionContact: "३. संपर्क जानकारी (वैकल्पिक)",
+    sectionIssue: "समस्या का विवरण",
+    sectionLocation: "स्थान और मैप पिन",
+    sectionContact: "संपर्क जानकारी (वैकल्पिक)",
     description: "समस्या क्या है?",
     descriptionPh: "जैसे: मेरे घर के पास बड़ा गड्ढा है",
     location: "स्थान कहाँ है? (इलाका, सड़क)",
@@ -161,34 +176,50 @@ type LocationFillSource = "gps" | "search" | "map" | "manual" | null;
 
 function ChannelBox({ ch, L }: { ch: Channel; L: Labels }) {
   return (
-    <div className="rounded-xl border border-primary-100 bg-primary-50/70 p-3 text-sm">
+    <div className="rounded-xl border border-primary-100 bg-primary-50/60 p-3.5 text-sm">
       <div className="flex flex-wrap items-center gap-2">
+        <BuildingIcon className="h-4 w-4 text-primary-700" />
         <span className="font-semibold text-slate-900">{ch.name}</span>
         <span
-          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-            ch.verified ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"
+          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            ch.verified
+              ? "bg-emerald-100 text-emerald-800"
+              : "bg-amber-100 text-amber-800"
           }`}
         >
           {ch.verified ? L.verified : L.unverified}
         </span>
       </div>
-      <p className="mt-1 text-slate-700">{ch.instructions}</p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-700">{ch.instructions}</p>
       {ch.url && isSafeUrl(ch.url) && (
         <a
           href={ch.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-block text-xs font-semibold text-primary-700 underline"
+          className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary-700 hover:underline"
         >
-          {L.open} ↗
+          <span>{L.open}</span>
+          <ExternalLinkIcon className="h-3 w-3" />
         </a>
       )}
     </div>
   );
 }
 
+function StepBadge({ num, label }: { num: number; label: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-primary-600 text-xs font-bold text-white shadow-sm">
+        {num}
+      </span>
+      <h2 className="text-xs font-bold uppercase tracking-wider text-primary-900">{label}</h2>
+    </div>
+  );
+}
+
 export function ComplaintPage() {
-  const nav = useLocation().state as {
+  const routerLoc = useLocation();
+  const nav = routerLoc.state as {
     description?: string;
     language?: Language;
     mode?: PageMode;
@@ -196,7 +227,9 @@ export function ComplaintPage() {
   const navigate = useNavigate();
 
   const { language: lang, setLanguage: setLang } = useTranslation();
-  const [mode, setMode] = useState<PageMode>(nav?.mode ?? "raise");
+  const [mode, setMode] = useState<PageMode>(
+    nav?.mode ?? (routerLoc.pathname === "/report" ? "raise" : "raise"),
+  );
   const [trackRef, setTrackRef] = useState("");
   const [recentRefs, setRecentRefs] = useState<string[]>(() => {
     try {
@@ -234,11 +267,20 @@ export function ComplaintPage() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [copied, setCopied] = useState(false);
+  const [refCopied, setRefCopied] = useState(false);
   const [nearby, setNearby] = useState<NearbyComplaintOut[]>([]);
   const [upvotingId, setUpvotingId] = useState<number | null>(null);
   const [upvotedIds, setUpvotedIds] = useState<Record<number, boolean>>({});
 
   const L = LABELS[lang];
+
+  useEffect(() => {
+    if (nav?.mode) {
+      setMode(nav.mode);
+    } else if (routerLoc.pathname === "/report") {
+      setMode("raise");
+    }
+  }, [nav?.mode, routerLoc.pathname]);
 
   useEffect(() => {
     if (nav?.language) {
@@ -434,6 +476,14 @@ export function ComplaintPage() {
     }
   }
 
+  async function copyRef(refNo: string) {
+    try {
+      await navigator.clipboard.writeText(refNo);
+      setRefCopied(true);
+      setTimeout(() => setRefCopied(false), 1800);
+    } catch { /* noop */ }
+  }
+
   function startOver() {
     setResult(null);
     setSubmitted(null);
@@ -460,18 +510,23 @@ export function ComplaintPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      {/* Page Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{L.title}</h1>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-800 ring-1 ring-primary-200/80">
+            <ClipboardIcon className="h-3.5 w-3.5" />
+            <span>Mumbai Citizen Desk</span>
+          </div>
+          <h1 className="mt-1.5 font-display text-2xl font-bold text-slate-900 sm:text-3xl">{L.title}</h1>
           <p className="mt-0.5 text-sm text-slate-600">{L.subtitle}</p>
         </div>
         <label className="flex items-center gap-1.5 text-sm">
-          <span className="text-slate-600">{L.language}:</span>
+          <span className="text-xs font-medium text-slate-500">{L.language}:</span>
           <select
             value={lang}
             disabled={result !== null || submitted !== null}
             onChange={(e) => setLang(e.target.value as Language)}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-2.5 disabled:opacity-50"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-800 shadow-sm disabled:opacity-50"
           >
             {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
               <option key={code} value={code}>
@@ -482,7 +537,7 @@ export function ComplaintPage() {
         </label>
       </div>
 
-      {/* 2-option selector: Raise a Complaint vs Track Your Complaint */}
+      {/* 2-option selector */}
       <div
         role="tablist"
         aria-label="Complaint options"
@@ -496,23 +551,23 @@ export function ComplaintPage() {
             setMode("raise");
             setError(null);
           }}
-          className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all ${
             mode === "raise"
-              ? "border-primary-500 bg-primary-50/70 shadow-sm ring-1 ring-primary-500"
-              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"
+              ? "border-primary-500 bg-white shadow-elevated ring-2 ring-primary-500/20"
+              : "border-slate-200/90 bg-white/80 hover:border-slate-300 hover:bg-white"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-bold ${
-              mode === "raise" ? "bg-primary-600 text-white" : "bg-slate-100 text-slate-600"
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${
+              mode === "raise" ? "bg-primary-600 text-white shadow-sm" : "bg-slate-100 text-slate-500"
             }`}
           >
-            +
+            <PlusIcon className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-sm font-semibold text-slate-900">{L.tabRaise}</p>
-            <p className="mt-0.5 text-xs text-slate-600">{L.tabRaiseSub}</p>
+            <p className="text-sm font-bold text-slate-900">{L.tabRaise}</p>
+            <p className="mt-0.5 text-xs text-slate-500">{L.tabRaiseSub}</p>
           </div>
         </button>
 
@@ -524,50 +579,58 @@ export function ComplaintPage() {
             setMode("track");
             setError(null);
           }}
-          className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+          className={`flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all ${
             mode === "track"
-              ? "border-primary-500 bg-primary-50/70 shadow-sm ring-1 ring-primary-500"
-              : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"
+              ? "border-primary-500 bg-white shadow-elevated ring-2 ring-primary-500/20"
+              : "border-slate-200/90 bg-white/80 hover:border-slate-300 hover:bg-white"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
-              mode === "track" ? "bg-primary-600 text-white" : "bg-slate-100 text-slate-600"
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${
+              mode === "track" ? "bg-primary-600 text-white shadow-sm" : "bg-slate-100 text-slate-500"
             }`}
           >
-            🔍
+            <SearchIcon className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-sm font-semibold text-slate-900">{L.tabTrack}</p>
-            <p className="mt-0.5 text-xs text-slate-600">{L.tabTrackSub}</p>
+            <p className="text-sm font-bold text-slate-900">{L.tabTrack}</p>
+            <p className="mt-0.5 text-xs text-slate-500">{L.tabTrackSub}</p>
           </div>
         </button>
       </div>
 
+      {/* TRACK MODE */}
       {mode === "track" && (
-        <Card className="space-y-4">
+        <Card className="animate-fade-in space-y-5">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">{L.trackHeading}</h2>
+            <h2 className="text-lg font-bold text-slate-900">{L.trackHeading}</h2>
             <p className="mt-1 text-sm text-slate-600">{L.trackHint}</p>
           </div>
 
           <form onSubmit={onQuickTrack} className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <input
-              type="text"
-              value={trackRef}
-              onChange={(e) => setTrackRef(e.target.value)}
-              placeholder={L.trackPlaceholder}
-              className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm text-slate-900 placeholder:text-slate-400"
-            />
-            <Button type="submit" disabled={!trackRef.trim()}>
+            <div className="relative flex-1">
+              <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={trackRef}
+                onChange={(e) => setTrackRef(e.target.value)}
+                placeholder={L.trackPlaceholder}
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={!trackRef.trim()}
+              rightIcon={<ArrowRightIcon className="h-4 w-4" />}
+            >
               {L.trackBtn}
             </Button>
           </form>
 
           {recentRefs.length > 0 && (
-            <div className="space-y-2 border-t border-slate-100 pt-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="space-y-2.5 border-t border-slate-100 pt-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 {L.recentTracks}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -575,9 +638,10 @@ export function ComplaintPage() {
                   <Link
                     key={refNo}
                     to={`/complaints/${encodeURIComponent(refNo)}`}
-                    className="rounded-full border border-primary-200 bg-primary-50 px-3 py-1 font-mono text-xs font-semibold text-primary-800 hover:bg-primary-100"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50/80 px-3 py-1.5 font-mono text-xs font-semibold text-primary-800 transition hover:bg-primary-100"
                   >
-                    {refNo} →
+                    <span>{refNo}</span>
+                    <ArrowRightIcon className="h-3.5 w-3.5" />
                   </Link>
                 ))}
               </div>
@@ -586,57 +650,81 @@ export function ComplaintPage() {
         </Card>
       )}
 
+      {/* SUBMITTED RECEIPT */}
       {mode === "raise" && submitted && (
-        <Card className="space-y-4 border-green-300 bg-green-50/40">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-green-800">
-                {L.submittedTitle}
-              </p>
-              <h2 className="mt-1 font-mono text-2xl font-bold text-slate-900">
-                {submitted.reference_no}
-              </h2>
+        <Card className="animate-fade-in space-y-5 border-emerald-200 bg-gradient-to-br from-emerald-50/60 via-white to-white">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-100 text-emerald-700">
+                <CheckCircleIcon className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  {L.submittedTitle}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <h2 className="font-mono text-2xl font-bold text-slate-900">
+                    {submitted.reference_no}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => void copyRef(submitted.reference_no)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50"
+                  >
+                    {refCopied ? (
+                      <>
+                        <CheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <CopyIcon className="h-3.5 w-3.5" />
+                        <span>Copy ID</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
-            <span className="rounded-full border border-green-300 bg-green-100 px-3 py-1 text-xs font-semibold text-green-900">
+
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
               {submitted.department_name}
             </span>
           </div>
 
           <p className="text-sm text-slate-700">
-            Routed to <span className="font-medium">{submitted.department_name}</span>
-            {submitted.ward ? ` · Ward ${submitted.ward}` : ""}. Save your reference number to check status updates.
+            Routed to <span className="font-semibold text-slate-900">{submitted.department_name}</span>
+            {submitted.ward ? ` · Ward ${submitted.ward}` : ""}. Save your reference number to check live progress updates.
           </p>
 
           {analysisInfo && analysisInfo.terms.length > 0 && (
-            <p className="text-xs text-slate-600">
-              <span className="font-medium text-slate-700">Why this category:</span>{" "}
+            <p className="rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <span className="font-semibold text-slate-700">Auto-categorization signals:</span>{" "}
               {analysisInfo.terms.join(", ")} ({Math.round(analysisInfo.confidence * 100)}% confidence)
             </p>
           )}
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 pt-1">
             <Link
               to={`/complaints/${submitted.reference_no}`}
-              className="inline-flex h-11 items-center rounded-lg bg-primary-600 px-5 text-sm font-medium text-white hover:bg-primary-700"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
             >
-              {L.trackNow}
+              <span>{L.trackNow}</span>
+              <ArrowRightIcon className="h-4 w-4" />
             </Link>
-            <Button type="button" variant="secondary" size="sm" onClick={startOver}>
+            <Button type="button" variant="secondary" onClick={startOver}>
               {L.startOver}
             </Button>
           </div>
         </Card>
       )}
 
+      {/* RAISE FORM */}
       {mode === "raise" && !result && !submitted && (
-        <Card className="space-y-6">
+        <Card className="animate-fade-in space-y-6">
           {/* Section 1: Issue details */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-primary-800">
-                {L.sectionIssue}
-              </h2>
-            </div>
+          <section className="space-y-3.5">
+            <StepBadge num={1} label={L.sectionIssue} />
 
             <div>
               <label htmlFor="desc" className="block text-sm font-medium text-slate-800">
@@ -649,7 +737,7 @@ export function ComplaintPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={L.descriptionPh}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 placeholder:text-slate-400"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
               />
             </div>
 
@@ -662,7 +750,7 @@ export function ComplaintPage() {
                   id="cat"
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 >
                   <option value="">{L.categoryPick}</option>
                   {topics.map((t) => (
@@ -675,15 +763,16 @@ export function ComplaintPage() {
             )}
 
             {analysisInfo && analysisInfo.terms.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
-                <span className="font-medium text-slate-700">Why this category:</span>
-                <span>{analysisInfo.categoryName}</span>
-                <span>({Math.round(analysisInfo.confidence * 100)}%)</span>
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-primary-100 bg-primary-50/60 px-3.5 py-2 text-xs text-slate-700">
+                <SparklesIcon className="h-3.5 w-3.5 text-primary-600" />
+                <span className="font-semibold text-primary-900">AI detected:</span>
+                <span className="font-medium text-slate-900">{analysisInfo.categoryName}</span>
+                <span className="text-slate-500">({Math.round(analysisInfo.confidence * 100)}%)</span>
                 <span>·</span>
                 {analysisInfo.terms.map((term) => (
                   <span
                     key={term}
-                    className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200"
+                    className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200"
                   >
                     {term}
                   </span>
@@ -693,14 +782,13 @@ export function ComplaintPage() {
           </section>
 
           {/* Section 2: Location & Map */}
-          <section className="space-y-3 border-t border-slate-100 pt-5">
+          <section className="space-y-3.5 border-t border-slate-100 pt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-primary-800">
-                {L.sectionLocation}
-              </h2>
+              <StepBadge num={2} label={L.sectionLocation} />
               {locationSource && locationSource !== "manual" && (
-                <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-medium text-primary-800 ring-1 ring-primary-200">
-                  {locationSource === "gps" ? L.gpsBadge : L.mapBadge}
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-semibold text-primary-800 ring-1 ring-primary-200">
+                  <MapPinIcon className="h-3 w-3" />
+                  <span>{locationSource === "gps" ? L.gpsBadge : L.mapBadge}</span>
                 </span>
               )}
             </div>
@@ -719,7 +807,7 @@ export function ComplaintPage() {
                     setLocation(e.target.value);
                     setLocationSource("manual");
                   }}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 />
               </div>
 
@@ -736,13 +824,13 @@ export function ComplaintPage() {
                     setLandmark(e.target.value);
                     setLandmarkAutoFilled(false);
                   }}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-              <p className="mb-2 text-xs font-medium text-slate-700">{L.pinLocation}</p>
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+              <p className="mb-2.5 text-xs font-semibold text-slate-700">{L.pinLocation}</p>
               <LocationPickerMap
                 latitude={latitude}
                 longitude={longitude}
@@ -751,14 +839,17 @@ export function ComplaintPage() {
             </div>
 
             {nearby.length > 0 && (
-              <div className="space-y-2.5 rounded-xl border border-amber-300 bg-amber-50/70 p-3.5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-                    Possible related complaints within 250m ({nearby.length})
-                  </p>
-                  <p className="text-xs text-amber-900/90">
-                    To avoid duplicate reports, you can support (+1) an existing issue below to help boost its priority.
-                  </p>
+              <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/70 p-4">
+                <div className="flex items-start gap-2.5">
+                  <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-amber-950">
+                      Possible related complaints within 250m ({nearby.length})
+                    </p>
+                    <p className="mt-0.5 text-xs text-amber-900/90">
+                      To avoid duplicate reports, you can support (+1) an existing issue below to boost its priority.
+                    </p>
+                  </div>
                 </div>
                 <ul className="space-y-2">
                   {nearby.map((item) => {
@@ -767,20 +858,20 @@ export function ComplaintPage() {
                     return (
                       <li
                         key={item.id}
-                        className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-white p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2.5 rounded-xl border border-amber-200 bg-white p-3 text-xs shadow-sm sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="space-y-0.5">
+                        <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono font-semibold text-primary-800">
                               {item.reference_no}
                             </span>
-                            <span className={`rounded border px-1.5 py-0.5 font-medium ${st.badge}`}>
+                            <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${st.badge}`}>
                               {st.label}
                             </span>
                             <span className="text-slate-500">{item.distance_m}m away</span>
                             {typeof item.similarity_score === "number" && (
                               <span
-                                className={`rounded px-1.5 py-0.5 font-medium ${
+                                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                   item.similarity_score >= 0.35
                                     ? "bg-amber-100 text-amber-900 ring-1 ring-amber-300"
                                     : "bg-slate-100 text-slate-700"
@@ -790,7 +881,7 @@ export function ComplaintPage() {
                               </span>
                             )}
                           </div>
-                          <p className="font-medium text-slate-900">{item.title}</p>
+                          <p className="font-semibold text-slate-900">{item.title}</p>
                           <p className="text-slate-600">{item.location_text}</p>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
@@ -806,7 +897,7 @@ export function ComplaintPage() {
                           </Button>
                           <Link
                             to={`/complaints/${item.reference_no}`}
-                            className="font-medium text-primary-700 hover:underline"
+                            className="rounded-lg px-2 py-1 font-semibold text-primary-700 hover:bg-primary-50"
                           >
                             View
                           </Link>
@@ -819,11 +910,9 @@ export function ComplaintPage() {
             )}
           </section>
 
-          {/* Section 3: Contact details — aligned single row, officer assigns priority */}
-          <section className="space-y-3 border-t border-slate-100 pt-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-primary-800">
-              {L.sectionContact}
-            </h2>
+          {/* Section 3: Contact details */}
+          <section className="space-y-3.5 border-t border-slate-100 pt-5">
+            <StepBadge num={3} label={L.sectionContact} />
 
             <div className="grid items-end gap-3 sm:grid-cols-2">
               <div>
@@ -836,7 +925,7 @@ export function ComplaintPage() {
                   value={citizenName}
                   placeholder={L.citizenNamePh}
                   onChange={(e) => setCitizenName(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 />
               </div>
               <div>
@@ -849,7 +938,7 @@ export function ComplaintPage() {
                   value={citizenContact}
                   placeholder={L.citizenContactPh}
                   onChange={(e) => setCitizenContact(e.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 />
               </div>
             </div>
@@ -862,6 +951,7 @@ export function ComplaintPage() {
               type="button"
               loading={loading}
               disabled={!description.trim()}
+              rightIcon={!loading ? <ArrowRightIcon className="h-4 w-4" /> : undefined}
               onClick={() => void submitDirect()}
             >
               {loading ? L.working : L.submitDirect}
@@ -871,6 +961,7 @@ export function ComplaintPage() {
               variant="secondary"
               loading={loading}
               disabled={!description.trim()}
+              leftIcon={<FileTextIcon className="h-4 w-4" />}
               onClick={() => void prepare()}
             >
               {L.prepare}
@@ -878,7 +969,7 @@ export function ComplaintPage() {
           </div>
 
           {notes.length > 0 && (
-            <div role="status" className="space-y-1 rounded-xl border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+            <div role="status" className="space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950">
               {notes.map((n) => (
                 <p key={n}>{n}</p>
               ))}
@@ -888,17 +979,24 @@ export function ComplaintPage() {
       )}
 
       {error && (
-        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
           {error}
         </div>
       )}
 
+      {/* DRAFT REVIEW */}
       {mode === "raise" && result && !submitted && (
-        <Card className="space-y-4" aria-live="polite">
-          <h2 className="text-lg font-semibold text-slate-900">{L.draftHeading}</h2>
+        <Card className="animate-fade-in space-y-5" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <FileTextIcon className="h-5 w-5 text-primary-600" />
+              <h2 className="text-lg font-bold text-slate-900">{L.draftHeading}</h2>
+            </div>
+          </div>
+
           {analysisInfo && analysisInfo.terms.length > 0 && (
-            <p className="text-xs text-slate-600">
-              <span className="font-medium text-slate-700">Why this category:</span>{" "}
+            <p className="rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <span className="font-semibold text-slate-700">Why this category:</span>{" "}
               {analysisInfo.terms.join(", ")} ({Math.round(analysisInfo.confidence * 100)}%)
             </p>
           )}
@@ -911,7 +1009,7 @@ export function ComplaintPage() {
               id="dt"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+              className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
             />
           </div>
 
@@ -924,15 +1022,25 @@ export function ComplaintPage() {
               rows={10}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 p-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 p-3.5 text-sm leading-relaxed text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
             />
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <Button type="button" loading={loading} onClick={() => void submitDirect()}>
+          <div className="flex flex-wrap gap-2.5">
+            <Button
+              type="button"
+              loading={loading}
+              rightIcon={!loading ? <ArrowRightIcon className="h-4 w-4" /> : undefined}
+              onClick={() => void submitDirect()}
+            >
               {L.submitFromDraft}
             </Button>
-            <Button type="button" variant="secondary" onClick={() => void copy()}>
+            <Button
+              type="button"
+              variant="secondary"
+              leftIcon={copied ? <CheckIcon className="h-4 w-4 text-emerald-600" /> : <CopyIcon className="h-4 w-4" />}
+              onClick={() => void copy()}
+            >
               {copied ? L.copied : L.copy}
             </Button>
             <Button type="button" variant="ghost" onClick={startOver}>
@@ -941,31 +1049,38 @@ export function ComplaintPage() {
           </div>
 
           {result.channel && (
-            <div className="space-y-1.5">
-              <h3 className="text-sm font-semibold text-slate-900">{L.where}</h3>
+            <div className="space-y-2 border-t border-slate-100 pt-4">
+              <h3 className="text-sm font-bold text-slate-900">{L.where}</h3>
               <ChannelBox ch={result.channel} L={L} />
             </div>
           )}
 
           {result.other_channels.length > 0 && (
-            <div className="space-y-1.5">
-              <h3 className="text-sm font-semibold text-slate-900">{L.others}</h3>
-              {result.other_channels.map((c) => (
-                <ChannelBox key={c.name} ch={c} L={L} />
-              ))}
+            <div className="space-y-2">
+              <h3 className="text-sm font-bold text-slate-900">{L.others}</h3>
+              <div className="space-y-2">
+                {result.other_channels.map((c) => (
+                  <ChannelBox key={c.name} ch={c} L={L} />
+                ))}
+              </div>
             </div>
           )}
 
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">{L.next}</h3>
-            <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-slate-700">
-              {result.next_steps.map((s) => (
-                <li key={s}>{s}</li>
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <h3 className="text-sm font-bold text-slate-900">{L.next}</h3>
+            <ol className="mt-2 space-y-1.5 text-sm text-slate-700">
+              {result.next_steps.map((s, idx) => (
+                <li key={s} className="flex items-start gap-2">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary-100 text-[11px] font-bold text-primary-800">
+                    {idx + 1}
+                  </span>
+                  <span>{s}</span>
+                </li>
               ))}
             </ol>
           </div>
 
-          <p className="border-t border-slate-100 pt-2 text-xs text-slate-600">{result.disclaimer}</p>
+          <p className="border-t border-slate-100 pt-3 text-xs text-slate-500">{result.disclaimer}</p>
         </Card>
       )}
     </div>

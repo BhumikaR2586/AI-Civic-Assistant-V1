@@ -2,6 +2,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Button } from "@/components/ui/Button";
+import { CrosshairIcon, MapPinIcon, SearchIcon } from "@/components/icons";
 import { MUMBAI_CENTER, makePinIcon } from "./mapIcons";
 
 export type LocationPickSource = "gps" | "search" | "map";
@@ -199,34 +200,54 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
     latitude !== null && longitude !== null ? [latitude, longitude] : null;
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              void findAddress();
-            }
-          }}
-          placeholder="Search Mumbai area or landmark (e.g. Dadar TT)"
-          className="h-11 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400"
-        />
+        <div className="relative flex-1">
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void findAddress();
+              }
+            }}
+            placeholder="Search Mumbai area or landmark (e.g. Dadar TT)"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+          />
+        </div>
         <div className="flex shrink-0 gap-2">
-          <Button type="button" variant="secondary" size="sm" loading={searching} onClick={() => void findAddress()}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={searching}
+            onClick={() => void findAddress()}
+          >
             Find on map
           </Button>
-          <Button type="button" variant="secondary" size="sm" loading={locating} onClick={useGps}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            loading={locating}
+            leftIcon={!locating ? <CrosshairIcon className="h-3.5 w-3.5 text-primary-600" /> : undefined}
+            onClick={useGps}
+          >
             Use GPS
           </Button>
         </div>
       </div>
 
-      {hint && <p className="text-xs text-amber-800">{hint}</p>}
+      {hint && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
+          {hint}
+        </p>
+      )}
 
-      <div className="h-64 w-full overflow-hidden rounded-xl border border-slate-300 shadow-inner">
+      <div className="h-64 w-full overflow-hidden rounded-xl border border-slate-200 shadow-inner">
         <MapContainer center={markerPos ?? MUMBAI_CENTER} zoom={12} className="h-full w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -250,11 +271,18 @@ export function LocationPickerMap({ latitude, longitude, onChange }: Props) {
         </MapContainer>
       </div>
 
-      <p className="text-xs text-slate-600">
-        {markerPos
-          ? `Pinned coordinates: ${markerPos[0].toFixed(5)}, ${markerPos[1].toFixed(5)} (drag pin or click map to adjust)`
-          : "Click anywhere on the map, search an area, or use GPS to attach exact coordinates."}
-      </p>
+      <div className="flex items-center gap-1.5 text-xs text-slate-600">
+        <MapPinIcon className={`h-3.5 w-3.5 shrink-0 ${markerPos ? "text-primary-600" : "text-slate-400"}`} />
+        <span>
+          {markerPos ? (
+            <>
+              Pinned at <span className="font-mono font-medium text-slate-800">{markerPos[0].toFixed(5)}, {markerPos[1].toFixed(5)}</span> (drag pin or click map to adjust)
+            </>
+          ) : (
+            "Click anywhere on the map, search an area, or use GPS to attach exact coordinates."
+          )}
+        </span>
+      </div>
     </div>
   );
 }

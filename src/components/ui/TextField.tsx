@@ -11,9 +11,9 @@ const wrapperCls = 'flex flex-col gap-1.5'
 
 const fieldCls = (invalid: boolean) =>
   [
-    'w-full rounded-lg border bg-white px-3 text-base text-slate-900 placeholder:text-slate-400',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
-    invalid ? 'border-red-700 focus-visible:ring-red-700' : 'border-slate-300',
+    'w-full rounded-xl border bg-white px-3.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 transition-colors',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 focus-visible:border-primary-500',
+    invalid ? 'border-red-600 focus-visible:ring-red-500/30 focus-visible:border-red-600' : 'border-slate-200 hover:border-slate-300',
   ].join(' ')
 
 export const TextField = forwardRef<HTMLInputElement, BaseProps & InputHTMLAttributes<HTMLInputElement>>(
@@ -27,14 +27,14 @@ export const TextField = forwardRef<HTMLInputElement, BaseProps & InputHTMLAttri
         <input
           ref={ref}
           id={id}
-          className={[fieldCls(!!error), 'h-12', className].filter(Boolean).join(' ')}
+          className={[fieldCls(!!error), 'h-11', className].filter(Boolean).join(' ')}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...rest}
         />
-        {hint && !error ? <p id={hintId} className="text-sm text-slate-600">{hint}</p> : null}
+        {hint && !error ? <p id={hintId} className="text-xs text-slate-500">{hint}</p> : null}
         {error ? (
-          <p id={errorId} role="alert" className="text-sm font-medium text-red-700">{error}</p>
+          <p id={errorId} role="alert" className="text-xs font-medium text-red-700">{error}</p>
         ) : null}
       </div>
     )
@@ -52,14 +52,14 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, BaseProps & Textare
         <textarea
           ref={ref}
           id={id}
-          className={[fieldCls(!!error), 'py-3 min-h-[120px]', className].filter(Boolean).join(' ')}
+          className={[fieldCls(!!error), 'py-2.5 min-h-[112px]', className].filter(Boolean).join(' ')}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           {...rest}
         />
-        {hint && !error ? <p id={hintId} className="text-sm text-slate-600">{hint}</p> : null}
+        {hint && !error ? <p id={hintId} className="text-xs text-slate-500">{hint}</p> : null}
         {error ? (
-          <p id={errorId} role="alert" className="text-sm font-medium text-red-700">{error}</p>
+          <p id={errorId} role="alert" className="text-xs font-medium text-red-700">{error}</p>
         ) : null}
       </div>
     )

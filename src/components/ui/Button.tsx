@@ -13,23 +13,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed'
+  'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed select-none'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 disabled:bg-slate-200 disabled:text-slate-500',
+    'bg-primary-600 text-white shadow-sm hover:bg-primary-700 hover:shadow active:scale-[0.99] active:bg-primary-800 disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none',
   secondary:
-    'bg-white text-primary-700 border border-primary-200 hover:bg-primary-50 active:bg-primary-100 disabled:border-slate-200 disabled:text-slate-400 disabled:bg-slate-50',
+    'bg-white text-slate-800 border border-slate-200 shadow-sm hover:border-primary-300 hover:bg-primary-50/50 hover:text-primary-800 active:bg-primary-100 disabled:border-slate-200 disabled:text-slate-400 disabled:bg-slate-50 disabled:shadow-none',
   ghost:
-    'text-primary-700 hover:bg-primary-50 active:bg-primary-100 disabled:text-slate-400',
+    'text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200/70 disabled:text-slate-400',
   danger:
-    'bg-red-700 text-white hover:bg-red-800 active:bg-red-900 disabled:bg-slate-200 disabled:text-slate-500',
+    'bg-red-700 text-white shadow-sm hover:bg-red-800 active:bg-red-900 disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-10 px-3 text-sm',
-  md: 'h-12 px-5 text-base',
-  lg: 'h-14 px-6 text-base',
+  sm: 'h-9 px-3.5 text-xs sm:text-sm',
+  md: 'h-11 px-5 text-sm',
+  lg: 'h-12 px-6 text-base',
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -77,7 +77,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 function Spinner() {
   return (
-    <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
       <path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>

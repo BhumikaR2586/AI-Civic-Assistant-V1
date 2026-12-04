@@ -10,31 +10,51 @@ import {
   ServiceGuideModal,
 } from "@/components/ServiceGuideDetail";
 import { Button } from "@/components/ui/Button";
+import {
+  ArrowRightIcon,
+  BuildingIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  MapPinIcon,
+  RefreshIcon,
+  SendIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
+  XIcon,
+} from "@/components/icons";
 
 const en = {
   title: "Civic & Document AI Assistant",
   subtitle: "Ask about Aadhaar, PAN, Passport, Voter ID, certificates, or civic issues in English, Hindi, or Marathi.",
   placeholder: "Ask a question or follow up… (e.g. What are the fees for PAN?)",
   ask: "Send",
-  searching: "Thinking…",
+  searching: "Searching official guides…",
   streaming: "Replying…",
   newChat: "New chat",
   steps: "Steps to follow",
   services: "Official Guide Reference",
   open: "Open official page",
-  portal: "Official portal ↗",
+  portal: "Official portal",
   showGuide: "Full guide",
   hideGuide: "Hide guide",
-  activeContext: "Topic",
+  activeContext: "Active Topic",
   viewGuideModal: "View full guide",
   copy: "Copy",
-  copied: "Copied ✓",
+  copied: "Copied",
   verified: "Verified",
   unverified: "Not yet verified",
   channel: "Official BMC channel",
   language: "Language",
-  prepareComplaint: "Report & Pin on Map →",
+  prepareComplaint: "Report & Pin on Map",
   starterHeading: "Popular questions to try",
+  welcomeTitle: "How can I help you today?",
+  welcomeBody: "Answers are grounded on verified Indian government, Maharashtra, and Mumbai BMC service guides.",
   simplifiedNotice: "Simplified answer (rule-based fallback used because AI model was unavailable).",
   sourcesLabel: "Verified sources",
   sectionLabel: "Section",
@@ -50,25 +70,27 @@ const LABELS: Record<Language, Labels> = {
     subtitle: "आधार, पॅन, पासपोर्ट, मतदार ओळखपत्र, दाखले किंवा नागरी समस्यांबद्दल विचारा.",
     placeholder: "तुमचा प्रश्न किंवा पुढील प्रश्न विचारा… (उदा. पॅन कार्डचे शुल्क किती?)",
     ask: "पाठवा",
-    searching: "विचार करत आहे…",
+    searching: "अधिकृत मार्गदर्शक तपासत आहे…",
     streaming: "उत्तर देत आहे…",
     newChat: "नवीन संवाद",
     steps: "पुढील पायऱ्या",
     services: "अधिकृत मार्गदर्शक संदर्भ",
     open: "अधिकृत पान उघडा",
-    portal: "अधिकृत पोर्टल ↗",
+    portal: "अधिकृत पोर्टल",
     showGuide: "संपूर्ण मार्गदर्शक",
     hideGuide: "लपवा",
     activeContext: "विषय",
     viewGuideModal: "पूर्ण मार्गदर्शक पहा",
     copy: "कॉपी",
-    copied: "कॉपी केले ✓",
+    copied: "कॉपी केले",
     verified: "तपासलेले",
     unverified: "अजून तपासलेले नाही",
     channel: "अधिकृत BMC माध्यम",
     language: "भाषा",
-    prepareComplaint: "तक्रार नोंदवा व नकाशावर पिन करा →",
+    prepareComplaint: "तक्रार नोंदवा व नकाशावर पिन करा",
     starterHeading: "लोकप्रिय प्रश्न",
+    welcomeTitle: "मी तुम्हाला आज कशी मदत करू शकतो?",
+    welcomeBody: "उत्तरे भारत सरकार, महाराष्ट्र आणि मुंबई BMC च्या अधिकृत मार्गदर्शकांवर आधारित आहेत.",
     simplifiedNotice: "सोपे उत्तर (AI उपलब्ध नसल्यामुळे नियम-आधारित प्रणालीद्वारे उत्तर दिले आहे).",
     sourcesLabel: "तपासलेले स्रोत",
     sectionLabel: "विभाग",
@@ -80,25 +102,27 @@ const LABELS: Record<Language, Labels> = {
     subtitle: "आधार, पैन, पासपोर्ट, वोटर आईडी, प्रमाणपत्र या नागरिक समस्याओं के बारे में पूछें।",
     placeholder: "अपना प्रश्न पूछें… (जैसे: पैन कार्ड की फीस कितनी है?)",
     ask: "भेजें",
-    searching: "सोच रहे हैं…",
+    searching: "आधिकारिक गाइड खोज रहे हैं…",
     streaming: "जवाब लिख रहे हैं…",
     newChat: "नया चैट",
     steps: "आगे के चरण",
     services: "आधिकारिक गाइड संदर्भ",
     open: "आधिकारिक पेज खोलें",
-    portal: "आधिकारिक पोर्टल ↗",
+    portal: "आधिकारिक पोर्टल",
     showGuide: "पूरी गाइड देखें",
     hideGuide: "छिपाएँ",
     activeContext: "विषय",
     viewGuideModal: "पूरी गाइड खोलें",
     copy: "कॉपी",
-    copied: "कॉपी हुआ ✓",
+    copied: "कॉपी हुआ",
     verified: "जाँचा गया",
     unverified: "अभी जाँचा नहीं गया",
     channel: "आधिकारिक BMC माध्यम",
     language: "भाषा",
-    prepareComplaint: "शिकायत दर्ज करें और मैप पर पिन करें →",
+    prepareComplaint: "शिकायत दर्ज करें और मैप पर पिन करें",
     starterHeading: "लोकप्रिय प्रश्न",
+    welcomeTitle: "आज मैं आपकी क्या मदद कर सकता हूँ?",
+    welcomeBody: "सभी उत्तर भारत सरकार, महाराष्ट्र और मुंबई BMC की आधिकारिक गाइड पर आधारित हैं।",
     simplifiedNotice: "सरल उत्तर (AI उपलब्ध न होने के कारण नियम-आधारित प्रणाली से उत्तर दिया गया)।",
     sourcesLabel: "सत्यापित स्रोत",
     sectionLabel: "अनुभाग",
@@ -321,351 +345,441 @@ export function AskPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">{L.title}</h1>
-          <p className="text-sm text-slate-600">{L.subtitle}</p>
+    <div className="mx-auto flex max-w-4xl flex-col gap-4">
+      {/* Workspace Header */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-card sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 text-white shadow-sm">
+              <SparklesIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-lg font-bold text-slate-900 sm:text-xl">{L.title}</h1>
+                <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200 sm:inline-flex">
+                  <ShieldCheckIcon className="h-3 w-3" />
+                  <span>Verified RAG</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 sm:text-sm">{L.subtitle}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              aria-label={L.language}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Language)}
+              className="h-9 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800 focus:border-primary-500 focus:outline-none sm:text-sm"
+            >
+              {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
+                <option key={code} value={code}>
+                  {LANGUAGE_NAMES[code]}
+                </option>
+              ))}
+            </select>
+            {messages.length > 0 && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                leftIcon={<RefreshIcon className="h-3.5 w-3.5" />}
+                onClick={resetChat}
+              >
+                {L.newChat}
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <select
-            aria-label={L.language}
-            value={lang}
-            onChange={(e) => setLang(e.target.value as Language)}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-2.5 text-sm"
-          >
-            {(Object.keys(LANGUAGE_NAMES) as Language[]).map((code) => (
-              <option key={code} value={code}>
-                {LANGUAGE_NAMES[code]}
-              </option>
-            ))}
-          </select>
-          {messages.length > 0 && (
-            <Button type="button" variant="secondary" size="sm" onClick={resetChat}>
-              {L.newChat}
-            </Button>
-          )}
-        </div>
+
+        {messages.length > 0 && activeService && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-200/80 bg-primary-50/70 px-3.5 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <FileTextIcon className="h-3.5 w-3.5 text-primary-700" />
+              <span className="font-semibold uppercase tracking-wide text-primary-800">
+                {L.activeContext}:
+              </span>
+              <span className="font-semibold text-slate-900">{activeService.name}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalService(activeService)}
+              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 font-semibold text-primary-700 shadow-sm ring-1 ring-primary-200 transition hover:bg-primary-50"
+            >
+              <span>{L.viewGuideModal}</span>
+              <ExternalLinkIcon className="h-3 w-3" />
+            </button>
+          </div>
+        )}
       </div>
 
-      {messages.length > 0 && activeService && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50/70 px-3.5 py-2 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold uppercase tracking-wide text-primary-800">
-              {L.activeContext}:
+      {/* Empty Welcome & Starter Questions */}
+      {messages.length === 0 && (
+        <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-card sm:p-7">
+          <div className="mx-auto max-w-lg space-y-2 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-primary-50 text-primary-700 ring-1 ring-primary-100">
+              <SparklesIcon className="h-6 w-6" />
             </span>
-            <span className="font-medium text-slate-900">{activeService.name}</span>
+            <h2 className="font-display text-lg font-bold text-slate-900 sm:text-xl">
+              {L.welcomeTitle}
+            </h2>
+            <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+              {L.welcomeBody}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setModalService(activeService)}
-            className="rounded-lg bg-white px-2.5 py-1 font-semibold text-primary-700 shadow-sm ring-1 ring-primary-200 transition hover:bg-primary-50"
-          >
-            {L.viewGuideModal} ↗
-          </button>
+
+          {starterItems.length > 0 && (
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                {L.starterHeading}
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2" aria-label="Example questions">
+                {starterItems.map((item) => (
+                  <button
+                    key={`${item.topicId}:${item.question}`}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => void submit(item.question)}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-slate-50/60 px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary-300 hover:bg-primary-50/50 hover:shadow-sm"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <span className="inline-block rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-700 ring-1 ring-slate-200/80">
+                        {item.topicName}
+                      </span>
+                      <p className="text-xs font-medium text-slate-800 group-hover:text-slate-950 sm:text-sm">
+                        {item.question}
+                      </p>
+                    </div>
+                    <ArrowRightIcon className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-600" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {messages.length === 0 && starterItems.length > 0 && (
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            {L.starterHeading}
-          </p>
+      {/* Conversation Thread */}
+      {messages.length > 0 && (
+        <div className="space-y-4">
+          {messages.map((m, idx) => {
+            if (m.role === "user") {
+              return (
+                <div key={m.id} className="animate-fade-in flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-to-br from-primary-600 to-primary-700 px-4 py-3 text-sm leading-relaxed text-white shadow-sm sm:max-w-[75%]">
+                    {m.text}
+                  </div>
+                </div>
+              );
+            }
 
-          <div className="grid gap-2 sm:grid-cols-2" aria-label="Example questions">
-            {starterItems.map((item) => (
-              <button
-                key={`${item.topicId}:${item.question}`}
-                type="button"
-                disabled={loading}
-                onClick={() => void submit(item.question)}
-                className="group flex flex-col items-start gap-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-left transition hover:border-primary-300 hover:bg-primary-50/60"
-              >
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-primary-700">
-                  {item.topicName}
-                </span>
-                <span className="text-xs font-medium text-slate-800 group-hover:text-slate-950">
-                  {item.question}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+            const res = m.response;
+            const isLast = idx === messages.length - 1;
+            const isStreamingThis = loading && isLast && !res;
+            const isWaitingFirstToken = isStreamingThis && m.text.length === 0;
+            const guideDisplay = res?.guide_display ?? "full";
+            const showGuidesSection = res && res.services.length > 0 && guideDisplay !== "none";
 
-      <div className="space-y-4">
-        {messages.map((m, idx) => {
-          if (m.role === "user") {
             return (
-              <div key={m.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary-600 px-4 py-2.5 text-sm text-white shadow-sm">
-                  {m.text}
+              <div key={m.id} className="animate-fade-in flex items-start gap-2.5 sm:gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-1 hidden h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700 ring-1 ring-primary-200/80 sm:grid"
+                >
+                  <SparklesIcon className="h-4 w-4" />
+                </span>
+
+                <div className="min-w-0 flex-1 space-y-3 rounded-2xl rounded-tl-sm border border-slate-200/90 bg-white p-4 shadow-card sm:p-5">
+                  {res?.is_mock && (
+                    <span className="inline-block rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                      Demo data
+                    </span>
+                  )}
+
+                  {isWaitingFirstToken ? (
+                    <div className="flex items-center gap-2.5 py-1 text-sm text-slate-500">
+                      <span className="flex gap-1" aria-hidden="true">
+                        <span className="h-2 w-2 animate-bounce rounded-full bg-primary-500 [animation-delay:-0.2s]" />
+                        <span className="h-2 w-2 animate-bounce rounded-full bg-primary-500 [animation-delay:-0.1s]" />
+                        <span className="h-2 w-2 animate-bounce rounded-full bg-primary-500" />
+                      </span>
+                      <span className="text-xs font-medium">{L.searching}</span>
+                    </div>
+                  ) : (
+                    <ChatMarkdown text={m.text} streaming={isStreamingThis} />
+                  )}
+
+                  {res?.is_simplified && res.intent !== "complaint" && (
+                    <p className="rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+                      {L.simplifiedNotice}
+                    </p>
+                  )}
+
+                  {res?.verification_note && (
+                    <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                      {res.verification_note}
+                    </p>
+                  )}
+
+                  {res?.sources && res.sources.length > 0 && (
+                    <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-600">
+                      <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        <ShieldCheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+                        <span>{L.sourcesLabel}</span>
+                      </p>
+                      <div className="space-y-1">
+                        {res.sources.map((src) => (
+                          <div
+                            key={`${src.url}:${src.section ?? ""}`}
+                            className="flex flex-wrap items-center gap-x-2 gap-y-0.5"
+                          >
+                            {isSafeUrl(src.url) ? (
+                              <a
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium text-primary-700 underline decoration-primary-300 underline-offset-2 hover:text-primary-900"
+                              >
+                                <span>{src.title}</span>
+                                <ExternalLinkIcon className="h-3 w-3" />
+                              </a>
+                            ) : (
+                              <span className="font-medium text-slate-800">{src.title}</span>
+                            )}
+                            {src.section && (
+                              <span className="text-slate-500">
+                                · {L.sectionLabel}: <span className="text-slate-700">{src.section}</span>
+                              </span>
+                            )}
+                            {src.retrieved_at && (
+                              <span className="text-slate-400">
+                                · {L.checkedOnLabel}: {src.retrieved_at.slice(0, 10)}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {showGuidesSection && (
+                    <div className="space-y-2 pt-1">
+                      <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        {L.services}
+                      </h2>
+                      {res.services.map((s) => {
+                        const key = `${m.id}:${s.id}`;
+                        const isExpanded = expandedGuides[key] ?? guideDisplay === "full";
+                        const j = JURISDICTION_LABEL[s.jurisdiction];
+
+                        return (
+                          <div key={s.id} className="space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-semibold text-slate-900">{s.name}</span>
+                                <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${j.cls}`}>
+                                  {j.label}
+                                </span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                    s.verified
+                                      ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
+                                      : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                                  }`}
+                                >
+                                  {s.verified ? L.verified : L.unverified}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {isSafeUrl(s.official_url) && (
+                                  <a
+                                    href={s.official_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline"
+                                  >
+                                    <span>{L.portal}</span>
+                                    <ExternalLinkIcon className="h-3 w-3" />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => toggleGuide(m.id, s.id)}
+                                  aria-expanded={isExpanded}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 shadow-sm transition hover:border-primary-300 hover:text-primary-800"
+                                >
+                                  <span>{isExpanded ? L.hideGuide : L.showGuide}</span>
+                                  {isExpanded ? (
+                                    <ChevronUpIcon className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <ChevronDownIcon className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+
+                            {isExpanded && (
+                              <ServiceGuideCard service={s} compact={res.services.length > 1} />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {res && res.steps.length > 0 && res.services.length === 0 && (
+                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        {L.steps}
+                      </h2>
+                      <ol className="mt-2 space-y-1.5 text-sm text-slate-700">
+                        {res.steps.map((s, i) => (
+                          <li key={s} className="flex items-start gap-2">
+                            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary-100 text-[11px] font-bold text-primary-800">
+                              {i + 1}
+                            </span>
+                            <span>{s}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {res?.intent === "complaint" && (
+                    <div className="rounded-xl border border-primary-200 bg-primary-50/60 p-3.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        leftIcon={<MapPinIcon className="h-4 w-4" />}
+                        rightIcon={<ArrowRightIcon className="h-3.5 w-3.5" />}
+                        onClick={() => {
+                          const prevUser = messages
+                            .slice(0, idx)
+                            .reverse()
+                            .find((x) => x.role === "user");
+                          navigate("/complaints", {
+                            state: { description: prevUser?.text ?? "", language: lang, mode: "raise" },
+                          });
+                        }}
+                      >
+                        {L.prepareComplaint}
+                      </Button>
+                    </div>
+                  )}
+
+                  {res?.official_channel && (
+                    <div className="rounded-xl border border-primary-100 bg-primary-50/70 p-3.5 text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <BuildingIcon className="h-4 w-4 text-primary-700" />
+                        <h2 className="font-semibold text-primary-950">{L.channel}</h2>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            res.official_channel.verified
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {res.official_channel.verified ? L.verified : L.unverified}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-medium text-slate-900">{res.official_channel.name}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-slate-700">
+                        {res.official_channel.instructions}
+                      </p>
+                      {res.official_channel.url && isSafeUrl(res.official_channel.url) && (
+                        <a
+                          href={res.official_channel.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary-700 hover:underline"
+                        >
+                          <span>{L.open}</span>
+                          <ExternalLinkIcon className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  {res?.follow_up_suggestions && res.follow_up_suggestions.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {res.follow_up_suggestions.map((sug) => (
+                        <button
+                          key={sug}
+                          type="button"
+                          disabled={loading}
+                          onClick={() => void submit(sug)}
+                          className="inline-flex items-center gap-1 rounded-full border border-primary-200 bg-primary-50/70 px-3 py-1.5 text-xs font-medium text-primary-900 transition hover:border-primary-300 hover:bg-primary-100 disabled:opacity-50"
+                        >
+                          <span>{sug}</span>
+                          <ArrowRightIcon className="h-3 w-3" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {res && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+                      <span className="max-w-xl">{res.disclaimer}</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void copyAnswer(m.id, m.text)}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                        >
+                          {copiedId === m.id ? (
+                            <>
+                              <CheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+                              <span className="text-emerald-700">{L.copied}</span>
+                            </>
+                          ) : (
+                            <>
+                              <CopyIcon className="h-3.5 w-3.5" />
+                              <span>{L.copy}</span>
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void sendFeedback(m.id, "up")}
+                          aria-label="Helpful"
+                          className={`grid h-7 w-7 place-items-center rounded-lg transition hover:bg-slate-100 ${
+                            m.feedback === "up" ? "bg-emerald-100 text-emerald-700" : "text-slate-500"
+                          }`}
+                        >
+                          <ThumbsUpIcon className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void sendFeedback(m.id, "down")}
+                          aria-label="Not helpful"
+                          className={`grid h-7 w-7 place-items-center rounded-lg transition hover:bg-slate-100 ${
+                            m.feedback === "down" ? "bg-red-100 text-red-700" : "text-slate-500"
+                          }`}
+                        >
+                          <ThumbsDownIcon className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             );
-          }
+          })}
 
-          const res = m.response;
-          const isLast = idx === messages.length - 1;
-          const isStreamingThis = loading && isLast && !res;
-          const isWaitingFirstToken = isStreamingThis && m.text.length === 0;
-          const guideDisplay = res?.guide_display ?? "full";
-          const showGuidesSection = res && res.services.length > 0 && guideDisplay !== "none";
-
-          return (
-            <div key={m.id} className="flex justify-start">
-              <div className="w-full space-y-3 rounded-2xl rounded-bl-sm border border-slate-200 bg-white p-4 shadow-sm">
-                {res?.is_mock && (
-                  <span className="inline-block rounded bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-800">
-                    Demo data
-                  </span>
-                )}
-
-                {isWaitingFirstToken ? (
-                  <div className="flex items-center gap-2 py-1 text-sm text-slate-500">
-                    <span className="flex gap-1" aria-hidden="true">
-                      <span className="h-2 w-2 animate-bounce rounded-full bg-primary-500 [animation-delay:-0.2s]" />
-                      <span className="h-2 w-2 animate-bounce rounded-full bg-primary-500 [animation-delay:-0.1s]" />
-                      <span className="h-2 w-2 animate-bounce rounded-full bg-primary-500" />
-                    </span>
-                    <span>{L.searching}</span>
-                  </div>
-                ) : (
-                  <ChatMarkdown text={m.text} streaming={isStreamingThis} />
-                )}
-
-                {res?.is_simplified && res.intent !== "complaint" && (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
-                    {L.simplifiedNotice}
-                  </p>
-                )}
-
-                {res?.verification_note && (
-                  <p className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
-                    {res.verification_note}
-                  </p>
-                )}
-
-                {res?.sources && res.sources.length > 0 && (
-                  <div className="space-y-1 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs text-slate-600">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                      {L.sourcesLabel}
-                    </p>
-                    {res.sources.map((src) => (
-                      <div key={`${src.url}:${src.section ?? ""}`} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        {isSafeUrl(src.url) ? (
-                          <a
-                            href={src.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-primary-700 underline"
-                          >
-                            {src.title}
-                          </a>
-                        ) : (
-                          <span className="font-medium text-slate-800">{src.title}</span>
-                        )}
-                        {src.section && (
-                          <span>
-                            · {L.sectionLabel}: <span className="text-slate-800">{src.section}</span>
-                          </span>
-                        )}
-                        {src.retrieved_at && (
-                          <span>
-                            · {L.checkedOnLabel}: {src.retrieved_at.slice(0, 10)}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {showGuidesSection && (
-                  <div className="space-y-2 pt-1">
-                    <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      {L.services}
-                    </h2>
-                    {res.services.map((s) => {
-                      const key = `${m.id}:${s.id}`;
-                      const isExpanded = expandedGuides[key] ?? guideDisplay === "full";
-                      const j = JURISDICTION_LABEL[s.jurisdiction];
-
-                      return (
-                        <div key={s.id} className="space-y-2">
-                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-semibold text-slate-900">{s.name}</span>
-                              <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${j.cls}`}>
-                                {j.label}
-                              </span>
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                                  s.verified
-                                    ? "bg-green-100 text-green-800"
-                                    : "bg-yellow-100 text-yellow-800"
-                                }`}
-                              >
-                                {s.verified ? L.verified : L.unverified}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {isSafeUrl(s.official_url) && (
-                                <a
-                                  href={s.official_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-semibold text-primary-700 hover:underline"
-                                >
-                                  {L.portal}
-                                </a>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => toggleGuide(m.id, s.id)}
-                                aria-expanded={isExpanded}
-                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 transition hover:border-primary-300 hover:text-primary-800"
-                              >
-                                {isExpanded ? `${L.hideGuide} ▴` : `${L.showGuide} ▾`}
-                              </button>
-                            </div>
-                          </div>
-
-                          {isExpanded && (
-                            <ServiceGuideCard service={s} compact={res.services.length > 1} />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {res && res.steps.length > 0 && res.services.length === 0 && (
-                  <div>
-                    <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      {L.steps}
-                    </h2>
-                    <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-slate-700">
-                      {res.steps.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {res?.intent === "complaint" && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => {
-                      const prevUser = messages
-                        .slice(0, idx)
-                        .reverse()
-                        .find((x) => x.role === "user");
-                      navigate("/complaints", {
-                        state: { description: prevUser?.text ?? "", language: lang },
-                      });
-                    }}
-                  >
-                    {L.prepareComplaint}
-                  </Button>
-                )}
-
-                {res?.official_channel && (
-                  <div className="rounded-xl bg-primary-50 p-3 text-sm">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-semibold text-primary-900">{L.channel}</h2>
-                      <span
-                        className={`rounded px-2 py-0.5 text-xs font-medium ${
-                          res.official_channel.verified
-                            ? "bg-green-100 text-green-800"
-                            : "bg-yellow-100 text-yellow-800"
-                        }`}
-                      >
-                        {res.official_channel.verified ? L.verified : L.unverified}
-                      </span>
-                    </div>
-                    <p className="font-medium text-slate-900">{res.official_channel.name}</p>
-                    <p className="text-slate-700">{res.official_channel.instructions}</p>
-                    {res.official_channel.url && isSafeUrl(res.official_channel.url) && (
-                      <a
-                        href={res.official_channel.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary-700 underline"
-                      >
-                        {L.open}
-                      </a>
-                    )}
-                  </div>
-                )}
-
-                {res?.follow_up_suggestions && res.follow_up_suggestions.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {res.follow_up_suggestions.map((sug) => (
-                      <button
-                        key={sug}
-                        type="button"
-                        disabled={loading}
-                        onClick={() => void submit(sug)}
-                        className="rounded-full border border-primary-200 bg-primary-50/70 px-3 py-1 text-xs font-medium text-primary-900 transition hover:border-primary-300 hover:bg-primary-100 disabled:opacity-50"
-                      >
-                        {sug} →
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {res && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
-                    <span className="max-w-xl">{res.disclaimer}</span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => void copyAnswer(m.id, m.text)}
-                        className="rounded px-2 py-1 font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        {copiedId === m.id ? L.copied : L.copy}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void sendFeedback(m.id, "up")}
-                        aria-label="Helpful"
-                        className={`rounded px-2 py-1 hover:bg-slate-100 ${
-                          m.feedback === "up" ? "bg-green-100 text-green-800" : ""
-                        }`}
-                      >
-                        👍
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void sendFeedback(m.id, "down")}
-                        aria-label="Not helpful"
-                        className={`rounded px-2 py-1 hover:bg-slate-100 ${
-                          m.feedback === "down" ? "bg-red-100 text-red-800" : ""
-                        }`}
-                      >
-                        👎
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-
-        <div ref={bottomRef} />
-      </div>
+          <div ref={bottomRef} />
+        </div>
+      )}
 
       {error && (
-        <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800">
           {error}
         </div>
       )}
 
+      {/* Pinned Composer Bar */}
       <form
         onSubmit={onSubmit}
-        className="sticky bottom-16 z-20 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-md md:bottom-3"
+        className="sticky bottom-16 z-20 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-float backdrop-blur-md md:bottom-4"
       >
         <input
           ref={inputRef}
@@ -674,19 +788,25 @@ export function AskPage() {
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={1000}
           placeholder={loading ? L.streaming : L.placeholder}
-          className="h-11 flex-1 rounded-xl px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          className="h-11 flex-1 rounded-xl bg-transparent px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
         />
         {question && !loading && (
           <button
             type="button"
             onClick={() => setQuestion("")}
             aria-label="Clear input"
-            className="rounded-lg px-2 py-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
           >
-            ✕
+            <XIcon className="h-4 w-4" />
           </button>
         )}
-        <Button type="submit" size="sm" loading={loading} disabled={!question.trim()}>
+        <Button
+          type="submit"
+          size="sm"
+          loading={loading}
+          disabled={!question.trim()}
+          rightIcon={!loading ? <SendIcon className="h-3.5 w-3.5" /> : undefined}
+        >
           {L.ask}
         </Button>
       </form>

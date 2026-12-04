@@ -14,10 +14,10 @@ export function Chip({
   ...rest
 }: ChipProps) {
   const base =
-    'inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
+    'inline-flex items-center gap-2 min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
   const state = selected
-    ? 'bg-primary-100 border-primary-500 text-primary-900'
-    : 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
+    ? 'bg-primary-600 border-primary-600 text-white shadow-sm'
+    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'
   return (
     <button
       type={type}

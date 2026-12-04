@@ -59,30 +59,30 @@ function ClusteredMarkersLayer({
       const marker = L.marker([p.latitude, p.longitude], { icon });
 
       const slaTag = p.sla_overdue
-        ? `<span style="background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600;">SLA Overdue</span>`
+        ? `<span style="background:#fee2e2;color:#991b1b;padding:1px 6px;border-radius:9999px;font-size:10px;font-weight:600;">SLA Overdue</span>`
         : "";
       const supportTag =
         (p.upvotes ?? 0) > 0
-          ? `<span style="background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:4px;font-size:10px;">+${p.upvotes} supports</span>`
+          ? `<span style="background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:9999px;font-size:10px;font-weight:500;">+${p.upvotes} supports</span>`
           : "";
 
       const container = document.createElement("div");
-      container.style.minWidth = "210px";
+      container.style.minWidth = "220px";
       container.innerHTML = `
-        <div style="font-family:Inter,sans-serif;font-size:13px;line-height:1.4;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-            <span style="font-family:monospace;font-size:11px;font-weight:700;color:#12536E;">${escapeHtml(p.reference_no)}</span>
-            <span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:${st.hex}20;color:${st.hex};">${escapeHtml(st.label)}</span>
+        <div style="font-family:Inter,sans-serif;font-size:13px;line-height:1.45;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#12536E;">${escapeHtml(p.reference_no)}</span>
+            <span style="font-size:10px;font-weight:600;padding:1px 7px;border-radius:9999px;background:${st.hex}18;color:${st.hex};">${escapeHtml(st.label)}</span>
           </div>
-          <div style="font-weight:600;color:#0f172a;margin-bottom:2px;">${escapeHtml(p.title)}</div>
+          <div style="font-weight:600;color:#0f172a;margin-bottom:3px;">${escapeHtml(p.title)}</div>
           <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(p.location_text)}</div>
-          ${p.ward ? `<div style="font-size:11px;color:#64748b;margin-bottom:4px;">Ward: ${escapeHtml(p.ward)}</div>` : ""}
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
-            <span style="font-size:10px;text-transform:capitalize;padding:1px 6px;border-radius:4px;background:#f8fafc;border:1px solid #e2e8f0;">${escapeHtml(p.priority)} priority</span>
+          ${p.ward ? `<div style="font-size:11px;color:#64748b;margin-bottom:6px;">Ward: ${escapeHtml(p.ward)}</div>` : ""}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+            <span style="font-size:10px;text-transform:capitalize;padding:1px 7px;border-radius:9999px;background:#f8fafc;border:1px solid #e2e8f0;">${escapeHtml(p.priority)} priority</span>
             ${supportTag}
             ${slaTag}
           </div>
-          <button type="button" data-open-case style="background:none;border:none;padding:0;color:#16688A;font-size:12px;font-weight:600;cursor:pointer;">
+          <button type="button" data-open-case style="background:#F0F7FA;border:1px solid #B3DAE9;border-radius:8px;padding:4px 10px;color:#12536E;font-size:11px;font-weight:600;cursor:pointer;">
             Open case →
           </button>
         </div>
@@ -94,7 +94,7 @@ function ClusteredMarkersLayer({
         else navigate(`/officer/complaints/${p.id}`);
       });
 
-      marker.bindPopup(container, { maxWidth: 290 });
+      marker.bindPopup(container, { maxWidth: 300 });
       group.addLayer(marker as never);
     }
 
@@ -114,46 +114,58 @@ export function ComplaintsMapView({ pins, heightClass = "h-[520px]", onSelectPin
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">
           {(Object.keys(STATUS_COLORS) as Array<keyof typeof STATUS_COLORS>).map((status) => (
             <span key={status} className="inline-flex items-center gap-1.5">
               <span
-                className="inline-block h-3 w-3 rounded-full border border-white shadow-sm"
+                className="inline-block h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
                 style={{ backgroundColor: STATUS_COLORS[status].hex }}
               />
-              {STATUS_COLORS[status].label}
+              <span>{STATUS_COLORS[status].label}</span>
             </span>
           ))}
-          <span className="inline-flex items-center gap-1.5 text-red-800">
-            <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-red-800" />
-            High priority
+          <span className="inline-flex items-center gap-1.5 font-medium text-red-800">
+            <span className="inline-block h-3 w-3 rounded-full border-2 border-red-800" />
+            <span>High priority</span>
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <label
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
+              showWards
+                ? "border-primary-300 bg-primary-50 text-primary-800"
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+            }`}
+          >
             <input
               type="checkbox"
               checked={showWards}
               onChange={(e) => setShowWards(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-slate-300 text-primary-600"
             />
-            Approximate Ward Zones
+            <span>Ward Zones</span>
           </label>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+          <label
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium transition ${
+              showHotspots
+                ? "border-amber-300 bg-amber-50 text-amber-900"
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+            }`}
+          >
             <input
               type="checkbox"
               checked={showHotspots}
               onChange={(e) => setShowHotspots(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-slate-300 text-amber-600"
             />
-            Hotspot Intensity
+            <span>Hotspots</span>
           </label>
         </div>
       </div>
 
-      <div className={`${heightClass} w-full overflow-hidden rounded-xl border border-slate-200 shadow-sm`}>
+      <div className={`${heightClass} w-full overflow-hidden rounded-xl border border-slate-200 shadow-inner`}>
         <MapContainer center={MUMBAI_CENTER} zoom={12} className="h-full w-full">
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

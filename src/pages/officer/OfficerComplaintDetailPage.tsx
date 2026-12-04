@@ -15,6 +15,16 @@ import { PRIORITY_BADGE, STATUS_COLORS, makePinIcon } from "@/components/map/map
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextAreaField } from "@/components/ui/TextField";
+import { LoadingState } from "@/components/states/LoadingState";
+import {
+  AlertIcon,
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  ExternalLinkIcon,
+  MapPinIcon,
+  SlidersIcon,
+} from "@/components/icons";
 
 export function OfficerComplaintDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -134,7 +144,7 @@ export function OfficerComplaintDetailPage() {
   }
 
   if (loading) {
-    return <p className="py-10 text-center text-sm text-slate-600">Loading complaint details…</p>;
+    return <LoadingState label="Loading complaint details…" />;
   }
 
   if (error && !complaint) {
@@ -143,8 +153,12 @@ export function OfficerComplaintDetailPage() {
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {error}
         </div>
-        <Link to="/officer" className="text-sm font-medium text-primary-700 hover:underline">
-          ← Back to Officer Workbench
+        <Link
+          to="/officer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
+          <span>Back to Officer Workbench</span>
         </Link>
       </div>
     );
@@ -154,16 +168,21 @@ export function OfficerComplaintDetailPage() {
   const st = STATUS_COLORS[complaint.status];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to="/officer" className="text-sm font-medium text-primary-700 hover:underline">
-          ← Back to Department Workbench
+        <Link
+          to="/officer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:text-sm"
+        >
+          <ArrowLeftIcon className="h-4 w-4 text-primary-600" />
+          <span>Back to Department Workbench</span>
         </Link>
         <Link
           to={`/complaints/${complaint.reference_no}`}
-          className="text-sm font-medium text-slate-600 hover:underline"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-primary-700 shadow-sm hover:bg-primary-50 sm:text-sm"
         >
-          View citizen tracking page →
+          <span>View citizen tracking page</span>
+          <ExternalLinkIcon className="h-3.5 w-3.5" />
         </Link>
       </div>
 
@@ -171,11 +190,11 @@ export function OfficerComplaintDetailPage() {
         <div className="space-y-5 lg:col-span-7">
           <Card className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="font-mono text-sm font-semibold text-primary-800">
+              <div className="space-y-1">
+                <p className="font-mono text-sm font-bold text-primary-800">
                   {complaint.reference_no}
                 </p>
-                <h1 className="mt-1 text-xl font-semibold text-slate-900">{complaint.title}</h1>
+                <h1 className="font-display text-xl font-bold text-slate-900">{complaint.title}</h1>
                 <p className="text-xs text-slate-500">
                   {complaint.department_name}
                   {complaint.predicted_topic_id && (
@@ -188,7 +207,7 @@ export function OfficerComplaintDetailPage() {
                   )}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {complaint.needs_review && (
                   <span className="rounded-full border border-amber-400 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
                     Needs Review
@@ -197,21 +216,21 @@ export function OfficerComplaintDetailPage() {
                 <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st.badge}`}>
                   {st.label}
                 </span>
-                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${PRIORITY_BADGE[complaint.priority]}`}>
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${PRIORITY_BADGE[complaint.priority]}`}>
                   {complaint.priority}
                 </span>
               </div>
             </div>
 
-            <p className="whitespace-pre-line text-sm text-slate-800">{complaint.description}</p>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800">{complaint.description}</p>
 
             {complaint.linked_to_complaint_id && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
                 <span>
                   Marked as duplicate of master complaint{" "}
                   <Link
                     to={`/officer/complaints/${complaint.linked_to_complaint_id}`}
-                    className="font-mono font-semibold underline"
+                    className="font-mono font-bold underline"
                   >
                     {complaint.linked_to_reference_no ?? `#${complaint.linked_to_complaint_id}`}
                   </Link>
@@ -227,33 +246,42 @@ export function OfficerComplaintDetailPage() {
               </div>
             )}
 
-            <dl className="grid gap-3 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-medium uppercase text-slate-500">Location</dt>
-                <dd>{complaint.location_text}</dd>
+            <dl className="grid gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-sm sm:grid-cols-2">
+              <div className="flex items-start gap-2">
+                <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Location</dt>
+                  <dd className="text-slate-900">{complaint.location_text}</dd>
+                </div>
               </div>
               {complaint.landmark && (
                 <div>
-                  <dt className="text-xs font-medium uppercase text-slate-500">Landmark</dt>
-                  <dd>{complaint.landmark}</dd>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Landmark</dt>
+                  <dd className="text-slate-900">{complaint.landmark}</dd>
                 </div>
               )}
               {complaint.ward && (
                 <div>
-                  <dt className="text-xs font-medium uppercase text-slate-500">Ward</dt>
-                  <dd>{complaint.ward}</dd>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Ward</dt>
+                  <dd className="text-slate-900">{complaint.ward}</dd>
                 </div>
               )}
-              <div>
-                <dt className="text-xs font-medium uppercase text-slate-500">Reported On</dt>
-                <dd>{new Date(complaint.created_at).toLocaleString()}</dd>
+              <div className="flex items-start gap-2">
+                <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Reported On</dt>
+                  <dd className="text-slate-900">{new Date(complaint.created_at).toLocaleString()}</dd>
+                </div>
               </div>
             </dl>
 
             {complaint.latitude !== null && complaint.longitude !== null && (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <p className="text-xs font-medium text-slate-500">
-                  Pinned Coordinates: {complaint.latitude.toFixed(5)}, {complaint.longitude.toFixed(5)}
+                  Pinned Coordinates:{" "}
+                  <span className="font-mono text-slate-700">
+                    {complaint.latitude.toFixed(5)}, {complaint.longitude.toFixed(5)}
+                  </span>
                 </p>
                 <div className="h-56 w-full overflow-hidden rounded-xl border border-slate-200">
                   <MapContainer
@@ -275,56 +303,73 @@ export function OfficerComplaintDetailPage() {
             )}
           </Card>
 
-          <Card className="space-y-3">
-            <h2 className="text-base font-semibold text-slate-900">Action History</h2>
-            <ol className="space-y-3 border-l-2 border-slate-200 pl-4">
-              {complaint.updates.map((u) => (
-                <li key={u.id} className="relative space-y-1">
-                  <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary-600 ring-4 ring-white" />
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-slate-800">{u.actor_name}</span>
-                    <span>({u.actor_role})</span>
-                    <span>→ {u.new_status}</span>
-                    <span>{new Date(u.created_at).toLocaleString()}</span>
-                  </div>
-                  {u.note && <p className="text-sm text-slate-700">{u.note}</p>}
-                </li>
-              ))}
+          <Card className="space-y-4">
+            <h2 className="text-base font-bold text-slate-900">Action History</h2>
+            <ol className="space-y-3.5 border-l-2 border-slate-200 pl-4">
+              {complaint.updates.map((u) => {
+                const badge = STATUS_COLORS[u.new_status as keyof typeof STATUS_COLORS];
+                return (
+                  <li key={u.id} className="relative space-y-1">
+                    <span
+                      className="absolute -left-[22px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white"
+                      style={{ backgroundColor: badge?.hex ?? "#16688A" }}
+                    />
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span className="font-semibold text-slate-900">{u.actor_name}</span>
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate-600">
+                        {u.actor_role}
+                      </span>
+                      <span className="font-medium text-slate-700">→ {u.new_status}</span>
+                      <span className="ml-auto text-[11px] text-slate-400">
+                        {new Date(u.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    {u.note && (
+                      <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                        {u.note}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </Card>
 
           {related.length > 0 && (
             <Card className="space-y-3 border-amber-200 bg-amber-50/40">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900">
-                  Possible Related Complaints ({related.length})
-                </h2>
-                <span className="text-xs text-slate-500">Within 250m</span>
+                <div className="flex items-center gap-2">
+                  <AlertIcon className="h-4 w-4 text-amber-700" />
+                  <h2 className="text-base font-bold text-slate-900">
+                    Possible Related Complaints ({related.length})
+                  </h2>
+                </div>
+                <span className="text-xs font-medium text-slate-500">Within 250m</span>
               </div>
               <ul className="space-y-2">
                 {related.map((item) => (
                   <li
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white p-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white p-3 text-xs shadow-sm"
                   >
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-semibold text-primary-800">
+                        <span className="font-mono font-bold text-primary-800">
                           {item.reference_no}
                         </span>
                         <span className="text-slate-500">{item.distance_m}m away</span>
                         {typeof item.similarity_score === "number" && (
-                          <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
                             {Math.round(item.similarity_score * 100)}% similarity
                           </span>
                         )}
                       </div>
-                      <p className="font-medium text-slate-900">{item.title}</p>
+                      <p className="font-semibold text-slate-900">{item.title}</p>
                       <p className="text-slate-600">{item.department_name}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {complaint.linked_to_complaint_id === item.id ? (
-                        <span className="rounded bg-green-100 px-2 py-0.5 font-semibold text-green-800">
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-1 font-semibold text-emerald-800">
                           Linked Master
                         </span>
                       ) : (
@@ -341,7 +386,7 @@ export function OfficerComplaintDetailPage() {
                       )}
                       <Link
                         to={`/officer/complaints/${item.id}`}
-                        className="font-semibold text-primary-700 hover:underline"
+                        className="rounded-lg px-2 py-1 font-semibold text-primary-700 hover:bg-primary-50"
                       >
                         Inspect →
                       </Link>
@@ -354,8 +399,14 @@ export function OfficerComplaintDetailPage() {
         </div>
 
         <div className="lg:col-span-5">
-          <Card className="sticky top-20 space-y-4">
-            <h2 className="text-base font-semibold text-slate-900">Handle Complaint</h2>
+          <Card className="sticky top-20 space-y-4 shadow-elevated">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-50 text-primary-700">
+                <SlidersIcon className="h-4 w-4" />
+              </span>
+              <h2 className="text-base font-bold text-slate-900">Handle Complaint</h2>
+            </div>
+
             <form onSubmit={onUpdate} className="space-y-4">
               <div>
                 <label htmlFor="dept-select" className="block text-sm font-medium text-slate-800">
@@ -370,7 +421,7 @@ export function OfficerComplaintDetailPage() {
                       setAssigneeId("");
                     }
                   }}
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 >
                   {departments.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -380,38 +431,40 @@ export function OfficerComplaintDetailPage() {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="st-select" className="block text-sm font-medium text-slate-800">
-                  Status
-                </label>
-                <select
-                  id="st-select"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as ComplaintStatus)}
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-                >
-                  <option value="submitted">Submitted</option>
-                  <option value="assigned">Assigned</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="resolved">Resolved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
-              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <div>
+                  <label htmlFor="st-select" className="block text-sm font-medium text-slate-800">
+                    Status
+                  </label>
+                  <select
+                    id="st-select"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as ComplaintStatus)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+                  >
+                    <option value="submitted">Submitted</option>
+                    <option value="assigned">Assigned</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
 
-              <div>
-                <label htmlFor="pr-select" className="block text-sm font-medium text-slate-800">
-                  Priority
-                </label>
-                <select
-                  id="pr-select"
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value as ComplaintPriority)}
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
+                <div>
+                  <label htmlFor="pr-select" className="block text-sm font-medium text-slate-800">
+                    Priority
+                  </label>
+                  <select
+                    id="pr-select"
+                    value={priority}
+                    onChange={(e) => setPriority(e.target.value as ComplaintPriority)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
               </div>
 
               <div>
@@ -422,7 +475,7 @@ export function OfficerComplaintDetailPage() {
                   id="as-select"
                   value={assigneeId}
                   onChange={(e) => setAssigneeId(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 >
                   <option value="">Unassigned</option>
                   {officers.map((o) => (
@@ -442,14 +495,15 @@ export function OfficerComplaintDetailPage() {
               />
 
               {error && (
-                <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
                   {error}
                 </div>
               )}
 
               {savedMsg && (
-                <div role="status" className="rounded-lg border border-green-200 bg-green-50 p-3 text-xs text-green-800">
-                  {savedMsg}
+                <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900">
+                  <CheckCircleIcon className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>{savedMsg}</span>
                 </div>
               )}
 

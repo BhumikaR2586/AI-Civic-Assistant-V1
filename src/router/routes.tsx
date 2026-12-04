@@ -6,6 +6,8 @@ import { AboutPage } from '@/pages/AboutPage'
 import { AskPage } from '@/pages/AskPage'
 import { ComplaintPage } from '@/pages/ComplaintPage'
 import { TrackComplaintPage } from '@/pages/TrackComplaintPage'
+import { FeedbackPage } from '@/pages/FeedbackPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
 import { OfficerLoginPage } from '@/pages/officer/OfficerLoginPage'
 import { OfficerDashboardPage } from '@/pages/officer/OfficerDashboardPage'
 import { OfficerComplaintDetailPage } from '@/pages/officer/OfficerComplaintDetailPage'
@@ -28,8 +30,8 @@ export const router = createBrowserRouter([
       { path: 'officer', element: <OfficerDashboardPage /> },
       { path: 'officer/complaints/:id', element: <OfficerComplaintDetailPage /> },
       { path: 'about', element: <AboutPage /> },
-      { path: 'feedback', element: <PlaceholderPage titleKey="nav.feedback" /> },
-      { path: '*', element: <PlaceholderPage titleKey="notFound.title" /> },
+      { path: 'feedback', element: <FeedbackPage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])
