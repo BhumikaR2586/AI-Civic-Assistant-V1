@@ -32,6 +32,8 @@ class AskResponse(BaseModel):
     steps: list[str] = Field(default_factory=list)
     follow_up_suggestions: list[str] = Field(default_factory=list)
     guide_display: GuideDisplay = "full"
+    is_simplified: bool = False
+    verification_note: str | None = None
     session_id: str | None = None
     official_channel: Channel | None = None
     disclaimer: str

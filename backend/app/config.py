@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     services_file: Path = BASE_DIR / "data" / "services.yaml"
     channels_file: Path = BASE_DIR / "data" / "channels.yaml"
     guides_dir: Path = BASE_DIR / "data" / "guides"
+    embedding_cache_file: Path = BASE_DIR / "data" / ".embedding_cache.json"
     # While true, unverified catalog entries are shown (clearly labelled).
     # Set ALLOW_UNVERIFIED_DATA=false once your sources are verified.
     allow_unverified_data: bool = True
@@ -48,6 +49,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     gemini_fallback_models: str = "gemini-3.5-flash-lite,gemini-3.5-flash"
     gemini_embedding_model: str = "gemini-embedding-001"
+    min_retrieval_score: float = 0.50
 
     @property
     def cors_origin_list(self) -> list[str]:

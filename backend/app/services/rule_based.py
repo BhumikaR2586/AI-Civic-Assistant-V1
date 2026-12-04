@@ -73,10 +73,26 @@ class RuleBasedAskService:
         usable = [c for c in self._channels.for_topic(topic_id) if self._ok(c.verified)]
         return to_channel(usable[0], lang) if usable else None
 
+    def _history_context_label(self, req: AskRequest, lang: str) -> str | None:
+        """Find the most recent topic/service name mentioned in conversation history."""
+        for turn in reversed(req.history):
+            tp, _ = best_topic(self._topics.all(), turn.content)
+            ranked = self._rank_services(turn.content, tp)
+            if ranked:
+                return ranked[0].display_name(lang)
+            if tp is not None:
+                return tp.display_name(lang)
+        return None
+
     async def ask(self, req: AskRequest) -> AskResponse:
         lang = normalize_lang(req.language)
         text = req.question
-        base = {"language": lang, "disclaimer": t(lang, "disclaimer"), "is_mock": False}
+        base = {
+            "language": lang,
+            "disclaimer": t(lang, "disclaimer"),
+            "is_mock": False,
+            "is_simplified": True,
+        }
 
         # 1) Complaint intent: a complaint-enabled topic plus a problem signal.
         complaint_topic, _ = best_topic(self._topics.all(), text, complaint_only=True)
@@ -90,9 +106,16 @@ class RuleBasedAskService:
                 **base,
             )
 
-        # 2) Information: catalog first.
+        # 2) Information: catalog first (falling back to history topic for follow-ups).
         topic, _ = best_topic(self._topics.all(), text)
         ranked = self._rank_services(text, topic)
+        if not ranked and topic is None and req.history:
+            ctx_label = self._history_context_label(req, lang)
+            if ctx_label:
+                rewritten = f"{text} ({ctx_label})"
+                topic, _ = best_topic(self._topics.all(), rewritten)
+                ranked = self._rank_services(rewritten, topic)
+
         services = [s for s in ranked if self._ok(s.verified)][:MAX_SERVICES]
         if services:
             return self._service_answer(services, lang, base)
@@ -111,12 +134,19 @@ class RuleBasedAskService:
 
         # 4) Outside supported scope.
         names = ", ".join(tp.display_name(lang) for tp in self._topics.all())
+        examples = [
+            tp.example_questions[0]
+            for tp in self._topics.all()
+            if tp.example_questions
+        ][:3]
         return AskResponse(
             status="unsupported_topic",
             intent="unsupported",
             answer=t(lang, "ans_unsupported", topics=names),
             topic_id=None,
             sources=[],
+            guide_display="none",
+            follow_up_suggestions=examples,
             **base,
         )
 
@@ -143,6 +173,7 @@ class RuleBasedAskService:
                     else None
                 ),
                 verified=s.verified,
+                section=s.display_name(lang),
             )
             for s in services
         ]

@@ -9,6 +9,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -93,6 +94,10 @@ class Complaint(Base):
         cascade="all, delete-orphan",
         order_by="ComplaintUpdate.created_at.asc()",
     )
+    upvote_records: Mapped[list["ComplaintUpvote"]] = relationship(
+        back_populates="complaint",
+        cascade="all, delete-orphan",
+    )
 
 
 class ComplaintUpdate(Base):
@@ -111,6 +116,24 @@ class ComplaintUpdate(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     complaint: Mapped[Complaint] = relationship(back_populates="updates")
+
+
+class ComplaintUpvote(Base):
+    """Tracks one support vote per voter key (browser client ID or IP) per complaint."""
+
+    __tablename__ = "complaint_upvotes"
+    __table_args__ = (
+        UniqueConstraint("complaint_id", "voter_key", name="uq_complaint_upvote_voter"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    complaint_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("complaints.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    voter_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    complaint: Mapped[Complaint] = relationship(back_populates="upvote_records")
 
 
 class FeedbackEntry(Base):

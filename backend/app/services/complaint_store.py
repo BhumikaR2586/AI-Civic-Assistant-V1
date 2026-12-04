@@ -1,9 +1,11 @@
 from datetime import datetime, timezone
+import secrets
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
-from app.db.models import Complaint, ComplaintUpdate, Department, User
+from app.db.models import Complaint, ComplaintUpdate, ComplaintUpvote, Department, User
 from app.domain.geo import complaint_age_hours, haversine_meters, is_sla_overdue
 from app.domain.mumbai_wards import detect_ward
 from app.domain.topics import TopicRegistry
@@ -16,7 +18,7 @@ from app.schemas.complaints import (
 )
 
 
-def serialize_complaint(c: Complaint) -> ComplaintOut:
+def serialize_complaint(c: Complaint, *, mask_citizen: bool = False) -> ComplaintOut:
     return ComplaintOut(
         id=c.id,
         reference_no=c.reference_no,
@@ -45,7 +47,7 @@ def serialize_complaint(c: Complaint) -> ComplaintOut:
         updates=[
             ComplaintUpdateOut(
                 id=u.id,
-                actor_name=u.actor_name,
+                actor_name="Citizen" if (mask_citizen and u.actor_role == "citizen") else u.actor_name,
                 actor_role=u.actor_role,
                 old_status=u.old_status,
                 new_status=u.new_status,
@@ -79,9 +81,19 @@ def serialize_pin(c: Complaint) -> ComplaintMapPin | None:
     )
 
 
-def _generate_reference(db: Session, complaint_id: int) -> str:
+_REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def _generate_reference(db: Session) -> str:
+    """Generate a non-sequential complaint tracking reference."""
     year = datetime.now(timezone.utc).year
-    return f"MCA-{year}-{complaint_id:04d}"
+    for _ in range(16):
+        token = "".join(secrets.choice(_REF_ALPHABET) for _ in range(6))
+        ref = f"MCA-{year}-{token}"
+        exists = db.scalar(select(Complaint.id).where(Complaint.reference_no == ref))
+        if exists is None:
+            return ref
+    raise AppError("reference_generation_failed", "Could not allocate a unique reference ID.", 500)
 
 
 def create_complaint(
@@ -110,7 +122,7 @@ def create_complaint(
     title = (req.title or "").strip() or f"{topic.name} at {req.location_text}"
 
     complaint = Complaint(
-        reference_no="PENDING",
+        reference_no=_generate_reference(db),
         topic_id=topic.id,
         department_id=dept.id,
         title=title[:240],
@@ -129,7 +141,6 @@ def create_complaint(
     )
     db.add(complaint)
     db.flush()
-    complaint.reference_no = _generate_reference(db, complaint.id)
 
     db.add(
         ComplaintUpdate(
@@ -208,10 +219,25 @@ def find_nearby_open_complaints(
     return matches[:10]
 
 
-def upvote_complaint(db: Session, complaint_id: int) -> Complaint:
+def upvote_complaint(db: Session, complaint_id: int, voter_key: str) -> Complaint:
+    """Record one support vote per voter key in the database and auto-escalate at 5 upvotes."""
     c = load_complaint_by_id(db, complaint_id)
     if c.status in ("resolved", "rejected"):
         raise AppError("already_closed", "Cannot upvote a resolved or rejected complaint.", 422)
+    existing = db.scalar(
+        select(ComplaintUpvote.id).where(
+            ComplaintUpvote.complaint_id == complaint_id,
+            ComplaintUpvote.voter_key == voter_key,
+        )
+    )
+    if existing is not None:
+        raise AppError("already_supported", "You have already supported this complaint.", 409)
+    db.add(ComplaintUpvote(complaint_id=complaint_id, voter_key=voter_key))
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise AppError("already_supported", "You have already supported this complaint.", 409) from exc
     c.upvotes += 1
     if c.upvotes >= 5 and c.priority != "high":
         old_priority = c.priority

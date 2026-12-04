@@ -1,0 +1,14 @@
+{
+  "status": "DRAFT",
+  "note": "Held-out evaluation template for classmates' unseen questions. Keep expected_service_id (or null) and expected_behaviour ('answer' or 'refuse') accurate before running evaluate_chatbot.py --frozen --questions eval/questions_heldout.json.",
+  "schema_example": {
+    "id": "H01",
+    "question": "Example unseen question written by a classmate",
+    "language": "en",
+    "category": "direct | followup | multilingual | out_of_scope | complaint",
+    "expected_service_id": "pan_card",
+    "earlier_turns": [],
+    "expected_behaviour": "answer"
+  },
+  "questions": []
+}

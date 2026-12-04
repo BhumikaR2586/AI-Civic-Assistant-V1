@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Header, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.base import get_db
 from app.db.models import Department
+from app.errors import AppError
 from app.schemas.complaints import (
     AnalyzeRequest,
     AnalyzeResponse,
@@ -84,9 +85,20 @@ def submit_complaint(
 
 
 @router.post("/{complaint_id}/upvote", response_model=ComplaintOut)
-def support_complaint(complaint_id: int, db: Session = Depends(get_db)) -> ComplaintOut:
-    complaint = upvote_complaint(db, complaint_id)
-    return serialize_complaint(complaint)
+def support_complaint(
+    complaint_id: int,
+    request: Request,
+    x_support_client: str | None = Header(default=None, alias="X-Support-Client", max_length=64),
+    db: Session = Depends(get_db),
+) -> ComplaintOut:
+    client_key = (x_support_client or "").strip()
+    if client_key:
+        voter_key = f"client:{client_key}"
+    else:
+        client_host = request.client.host if request.client else "unknown"
+        voter_key = f"ip:{client_host}"
+    complaint = upvote_complaint(db, complaint_id, voter_key)
+    return serialize_complaint(complaint, mask_citizen=True)
 
 
 @router.get("/track/{reference_no}", response_model=ComplaintOut)
@@ -95,4 +107,4 @@ def track_complaint(
     db: Session = Depends(get_db),
 ) -> ComplaintOut:
     complaint = load_complaint_by_ref(db, reference_no)
-    return serialize_complaint(complaint)
+    return serialize_complaint(complaint, mask_citizen=True)

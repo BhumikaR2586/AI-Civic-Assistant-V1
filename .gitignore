@@ -14,3 +14,4 @@ __pycache__/
 .pytest_cache/
 node_modules/
 *.db
+.embedding_cache.json

@@ -17,6 +17,7 @@ class Source(BaseModel):
     url: str
     retrieved_at: datetime | None = None  # None = catalog entry never checked
     verified: bool = False
+    section: str | None = None
 
 
 class Channel(BaseModel):

@@ -49,10 +49,13 @@ def test_nearby_complaints_and_upvote_escalation(client):
     )
     assert far.json()["complaints"] == []
 
-    # 5 upvotes auto-escalates priority from low to high
+    # 5 upvotes from 5 distinct clients auto-escalates priority from low to high
     latest = None
-    for _ in range(5):
-        r = client.post(f"/api/v1/complaints/{c1['id']}/upvote")
+    for idx in range(5):
+        r = client.post(
+            f"/api/v1/complaints/{c1['id']}/upvote",
+            headers={"X-Support-Client": f"voter-{idx}"},
+        )
         assert r.status_code == 200
         latest = r.json()
     assert latest["upvotes"] == 5

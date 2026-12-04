@@ -4,7 +4,7 @@ topics:
     names: {mr: "घनकचरा / कचरा संकलन", hi: "ठोस कचरा / कचरा संग्रह"}
     description: Garbage collection, segregation rules, bulk waste, missed pickups.
     complaint_enabled: true
-    keywords: [garbage, waste, trash, dustbin, collection, segregation, dumping, कचरा, "कचऱ्", kachra, kuda, कूड़ा]
+    keywords: [garbage, waste, trash, dustbin, collection, segregation, dumping, कचरा, "कचऱ्", kachra, kuda, कूड़ा, kachara]
     example_questions:
       - How do I report garbage that has not been collected?
 
@@ -31,7 +31,7 @@ topics:
     names: {mr: "पाणीपुरवठा", hi: "जल आपूर्ति"}
     description: Water supply issues, low pressure, contamination, billing basics.
     complaint_enabled: true
-    keywords: [water, supply, tap, pressure, leakage, contaminated, pipeline, पाणी, पाणीपुरवठा, नळ, पानी, paani, pani]
+    keywords: [water, supply, tap, pressure, leakage, contaminated, pipeline, पाणी, पाणीपुरवठा, नळ, पानी, paani, pani, "pani patti", panipatti, "पाणीपट्टी", nal]
     example_questions:
       - What can I do if my area has no water supply?
 
@@ -56,7 +56,7 @@ topics:
     name: Birth and death certificates
     names: {mr: "जन्म व मृत्यू प्रमाणपत्र", hi: "जन्म और मृत्यु प्रमाणपत्र"}
     description: Applying for, searching and downloading birth and death certificates.
-    keywords: [birth, death, born, janm, mrityu, जन्म, मृत्यू, मृत्यु]
+    keywords: [birth, death, born, janm, mrityu, जन्म, मृत्यू, मृत्यु, "janma dakhla", "mrityu dakhla", "जन्म दाखला", "मृत्यू दाखला", "जन्म प्रमाणपत्र"]
     example_questions:
       - Where can I get a birth certificate?
 
@@ -72,7 +72,7 @@ topics:
     name: Caste, income and domicile certificates
     names: {mr: "जात, उत्पन्न व अधिवास दाखले", hi: "जाति, आय और निवास प्रमाणपत्र"}
     description: State revenue certificates such as caste, income, domicile and non-creamy layer.
-    keywords: [caste, income certificate, domicile, nationality, creamy, solvency, "जातीचा दाखला", "जात प्रमाणपत्र", जाति, "उत्पन्नाचा दाखला", "उत्पन्न प्रमाणपत्र", "आय प्रमाण", अधिवास, डोमिसाइल]
+    keywords: [caste, income certificate, domicile, nationality, creamy, solvency, "जातीचा दाखला", "जात प्रमाणपत्र", जाति, "उत्पन्नाचा दाखला", "उत्पन्न प्रमाणपत्र", "आय प्रमाण", अधिवास, डोमिसाइल, "jati dakhla", "utpanna dakhla", "utpannacha dakhla", "निवास प्रमाणपत्र"]
     example_questions:
       - Where do I apply for a caste certificate?
 
@@ -80,7 +80,7 @@ topics:
     name: Property tax
     names: {mr: "मालमत्ता कर", hi: "संपत्ति कर"}
     description: Property tax bills, payment, name change and related certificates.
-    keywords: [property tax, house tax, tax bill, mutation, "मालमत्ता कर", "संपत्ति कर", "संपत्ती कर"]
+    keywords: [property tax, house tax, tax bill, mutation, "मालमत्ता कर", "संपत्ति कर", "संपत्ती कर", "ghar patti", gharpatti, "घरपट्टी"]
     example_questions:
       - How do I pay my property tax online?
 
@@ -128,6 +128,6 @@ topics:
     name: Driving licence (Sarathi)
     names: {mr: "ड्रायव्हिंग लायसन्स (सारथी)", hi: "ड्राइविंग लाइसेंस (सारथी)"}
     description: Learner's licence, permanent driving licence, renewal, and RTO slot booking via Parivahan.
-    keywords: [driving license, driving licence, learner license, learner licence, rto, parivahan, sarathi, dl, ड्रायव्हिंग, ड्राइविंग लाइसेंस, लर्निंग लाइसेंस]
+    keywords: [driving, driving license, driving licence, learner license, learner licence, rto, parivahan, sarathi, dl, ड्रायव्हिंग, ड्राइविंग लाइसेंस, लर्निंग लाइसेंस]
     example_questions:
       - How do I apply for a learner's and permanent driving licence?

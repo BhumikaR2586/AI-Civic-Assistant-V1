@@ -44,6 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ensure_schema_columns(engine)
             with session_factory() as db:
                 sync_departments(db, registry)
+        if settings.environment != "test":
+            retriever.warmup()
         yield
         engine.dispose()
 
@@ -65,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_unverified=settings.allow_unverified_data,
         api_key=settings.gemini_api_key,
         embedding_model=settings.gemini_embedding_model,
+        cache_path=None if settings.environment == "test" else settings.embedding_cache_file,
     )
     app.state.retriever = retriever
     app.state.ask_service = GeminiAskService(
@@ -77,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         rule_ask,
         allow_unverified=settings.allow_unverified_data,
         fallback_models=settings.gemini_fallback_model_list,
+        min_retrieval_score=settings.min_retrieval_score,
     )
     rule_complaints = RuleBasedComplaintService(
         registry, channels, settings.allow_unverified_data
@@ -107,7 +111,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "Authorization"],
+        allow_headers=["Content-Type", "Authorization", "X-Support-Client"],
         expose_headers=["X-Request-ID"],
     )
 

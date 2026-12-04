@@ -11,7 +11,7 @@ services:
     jurisdiction: bmc
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlhealth?guest_user=english"
     source_id: bmc_portal
-    keywords: [birth, death, born, janm, mrityu, जन्म, मृत्यू, मृत्यु]
+    keywords: [birth, death, born, janm, mrityu, जन्म, मृत्यू, मृत्यु, "janma dakhla", "mrityu dakhla", "जन्म दाखला", "मृत्यू दाखला", "जन्म प्रमाणपत्र"]
     summary: Search hospital-reported birth/death records in Mumbai, apply for corrections, or download digitally signed BMC certificates.
     sub_services: ["Birth Certificate Search & Download", "Death Certificate Search & Download", "Name Inclusion / Correction"]
     required_documents:
@@ -68,7 +68,7 @@ services:
     jurisdiction: maharashtra
     official_url: "https://aaplesarkar.mahaonline.gov.in/en"
     source_id: aaple_sarkar
-    keywords: [caste, income certificate, domicile, nationality, creamy, solvency, "जातीचा दाखला", "जात प्रमाणपत्र", जाति, "उत्पन्नाचा दाखला", "उत्पन्न प्रमाणपत्र", "आय प्रमाण", अधिवास, डोमिसाइल]
+    keywords: [caste, income certificate, domicile, nationality, creamy, solvency, "जातीचा दाखला", "जात प्रमाणपत्र", जाति, "उत्पन्नाचा दाखला", "उत्पन्न प्रमाणपत्र", "आय प्रमाण", अधिवास, डोमिसाइल, "jati dakhla", "utpanna dakhla", "utpannacha dakhla", "निवास प्रमाणपत्र"]
     summary: Apply online through Maharashtra's Aaple Sarkar portal (or Maha e-Seva Kendra) for Income, Domicile/Nationality, Caste, and Non-Creamy Layer certificates.
     sub_services: ["Income Certificate", "Age, Nationality & Domicile Certificate", "Caste Certificate", "Non-Creamy Layer (NCL) Certificate"]
     required_documents:
@@ -97,7 +97,7 @@ services:
     jurisdiction: bmc
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlOnPayment?guest_user=english"
     source_id: bmc_portal
-    keywords: [property tax, house tax, tax bill, mutation, "sac code", "मालमत्ता कर", "संपत्ति कर", "संपत्ती कर"]
+    keywords: [property tax, house tax, tax bill, mutation, "sac code", "मालमत्ता कर", "संपत्ति कर", "संपत्ती कर", "ghar patti", gharpatti, "घरपट्टी"]
     summary: View pending Mumbai property tax bills using your 15-digit SAC number, pay online, and download official receipts.
     sub_services: ["Online Property Tax Payment", "Bill & Receipt Download", "Name Mutation / Transfer"]
     required_documents:
@@ -125,7 +125,7 @@ services:
     jurisdiction: bmc
     official_url: "https://portal.mcgm.gov.in/irj/portal/anonymous/qlOnPayment?guest_user=english"
     source_id: bmc_portal
-    keywords: ["water connection", "water bill", "water meter", "new connection", meter, "नळ जोडणी", "पाणी जोडणी", "पाणी बिल", "पाणी देयक", "नल कनेक्शन", "पानी बिल", "पानी का कनेक्शन"]
+    keywords: ["water connection", "water bill", "water meter", "new connection", meter, "नळ जोडणी", "पाणी जोडणी", "पाणी बिल", "पाणी देयक", "नल कनेक्शन", "पानी बिल", "पानी का कनेक्शन", "pani patti", panipatti, "पाणीपट्टी"]
     summary: Pay BMC municipal water bills using your CCN (Consumer Connection Number), request meter testing/replacement, or apply for a new connection via a licensed plumber.
     sub_services: ["Water Bill Payment", "New Water Connection", "Meter Repair / Replacement"]
     required_documents:
@@ -374,7 +374,7 @@ services:
     jurisdiction: central
     official_url: "https://sarathi.parivahan.gov.in/"
     source_id: parivahan
-    keywords: [driving license, driving licence, learner license, rto, parivahan, sarathi, dl, ड्रायव्हिंग, ड्राइविंग लाइसेंस]
+    keywords: [driving, driving license, driving licence, learner license, rto, parivahan, sarathi, dl, ड्रायव्हिंग, ड्राइविंग लाइसेंस]
     summary: Apply online for a Learner's Licence (contactless Aadhaar e-KYC test available in Maharashtra), book a driving test for Permanent DL, or renew an expired licence.
     sub_services: ["Learner's Licence (LL)", "Permanent Driving Licence (DL)", "DL Renewal / Address Change"]
     required_documents:

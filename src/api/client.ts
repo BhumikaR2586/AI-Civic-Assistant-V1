@@ -169,7 +169,30 @@ export const api = {
         radius_m: params.radius_m ? String(params.radius_m) : undefined,
       })}`,
     ),
-  upvoteComplaint: (id: number) => post<T.ComplaintOut>(`/api/v1/complaints/${id}/upvote`, {}),
+  upvoteComplaint: (id: number) => {
+    let clientId = "";
+    try {
+      const key = "mca.support_client_id";
+      clientId = localStorage.getItem(key) || "";
+      if (!clientId) {
+        clientId =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem(key, clientId);
+      }
+    } catch {
+      /* noop */
+    }
+    return request<T.ComplaintOut>(`/api/v1/complaints/${id}/upvote`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(clientId ? { "X-Support-Client": clientId } : {}),
+      },
+      body: JSON.stringify({}),
+    });
+  },
   trackComplaint: (ref: string) =>
     request<T.ComplaintOut>(`/api/v1/complaints/track/${encodeURIComponent(ref)}`),
   departments: () => request<T.DepartmentOut[]>("/api/v1/complaints/departments"),

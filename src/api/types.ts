@@ -1,5 +1,11 @@
 export type Language = "en" | "mr" | "hi";
-export interface Source { title: string; url: string; retrieved_at: string | null; verified: boolean }
+export interface Source {
+  title: string;
+  url: string;
+  retrieved_at: string | null;
+  verified: boolean;
+  section?: string | null;
+}
 export interface Channel { name: string; url: string | null; instructions: string; verified: boolean }
 export interface ServiceInfo {
   id: string;
@@ -41,6 +47,8 @@ export interface AskResponse {
   language: Language; sources: Source[]; services: ServiceInfo[]; steps: string[];
   follow_up_suggestions?: string[];
   guide_display?: GuideDisplay;
+  is_simplified?: boolean;
+  verification_note?: string | null;
   session_id?: string | null;
   official_channel: Channel | null; disclaimer: string; is_mock: boolean;
 }

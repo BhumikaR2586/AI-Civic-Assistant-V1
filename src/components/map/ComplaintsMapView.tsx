@@ -139,7 +139,7 @@ export function ComplaintsMapView({ pins, heightClass = "h-[520px]", onSelectPin
               onChange={(e) => setShowWards(e.target.checked)}
               className="rounded border-slate-300"
             />
-            Ward Zones
+            Approximate Ward Zones
           </label>
           <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
             <input

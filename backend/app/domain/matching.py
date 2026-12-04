@@ -5,8 +5,8 @@ import re
 # measure how well this works.
 COMPLAINT_SIGNALS = [
     # English
-    "complaint", "complain", "report", "not working", "not collected",
-    "not picked", "no water", "not coming", "broken", "blocked", "overflow",
+    "complaint", "complain", "report", "not working", "not collected", "not been collected",
+    "not picked", "not been picked", "not cleared", "no water", "not coming", "broken", "blocked", "overflow",
     "leak", "damaged", "stink", "dirty", "there is", "there are", "near my",
     "outside my", "in front of my",
     # Marathi / Hindi

@@ -35,6 +35,10 @@ const en = {
   language: "Language",
   prepareComplaint: "Report & Pin on Map →",
   starterHeading: "Popular questions to try",
+  simplifiedNotice: "Simplified answer (rule-based fallback used because AI model was unavailable).",
+  sourcesLabel: "Verified sources",
+  sectionLabel: "Section",
+  checkedOnLabel: "Checked",
 };
 type Labels = typeof en;
 
@@ -65,6 +69,10 @@ const LABELS: Record<Language, Labels> = {
     language: "भाषा",
     prepareComplaint: "तक्रार नोंदवा व नकाशावर पिन करा →",
     starterHeading: "लोकप्रिय प्रश्न",
+    simplifiedNotice: "सोपे उत्तर (AI उपलब्ध नसल्यामुळे नियम-आधारित प्रणालीद्वारे उत्तर दिले आहे).",
+    sourcesLabel: "तपासलेले स्रोत",
+    sectionLabel: "विभाग",
+    checkedOnLabel: "तपासले",
   },
   hi: {
     ...en,
@@ -91,6 +99,10 @@ const LABELS: Record<Language, Labels> = {
     language: "भाषा",
     prepareComplaint: "शिकायत दर्ज करें और मैप पर पिन करें →",
     starterHeading: "लोकप्रिय प्रश्न",
+    simplifiedNotice: "सरल उत्तर (AI उपलब्ध न होने के कारण नियम-आधारित प्रणाली से उत्तर दिया गया)।",
+    sourcesLabel: "सत्यापित स्रोत",
+    sectionLabel: "अनुभाग",
+    checkedOnLabel: "जाँचा गया",
   },
 };
 
@@ -420,6 +432,52 @@ export function AskPage() {
                   </div>
                 ) : (
                   <ChatMarkdown text={m.text} streaming={isStreamingThis} />
+                )}
+
+                {res?.is_simplified && res.intent !== "complaint" && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
+                    {L.simplifiedNotice}
+                  </p>
+                )}
+
+                {res?.verification_note && (
+                  <p className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
+                    {res.verification_note}
+                  </p>
+                )}
+
+                {res?.sources && res.sources.length > 0 && (
+                  <div className="space-y-1 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs text-slate-600">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                      {L.sourcesLabel}
+                    </p>
+                    {res.sources.map((src) => (
+                      <div key={`${src.url}:${src.section ?? ""}`} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        {isSafeUrl(src.url) ? (
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-primary-700 underline"
+                          >
+                            {src.title}
+                          </a>
+                        ) : (
+                          <span className="font-medium text-slate-800">{src.title}</span>
+                        )}
+                        {src.section && (
+                          <span>
+                            · {L.sectionLabel}: <span className="text-slate-800">{src.section}</span>
+                          </span>
+                        )}
+                        {src.retrieved_at && (
+                          <span>
+                            · {L.checkedOnLabel}: {src.retrieved_at.slice(0, 10)}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 )}
 
                 {showGuidesSection && (

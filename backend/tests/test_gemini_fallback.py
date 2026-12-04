@@ -132,9 +132,10 @@ def test_ask_does_not_retry_other_models_on_401(app):
     svc._client.models.generate_content.side_effect = fake_generate_content
     svc._retriever._client = None
 
-    resp = asyncio.run(svc.ask(AskRequest(question="What is the capital of France?", language="en")))
+    resp = asyncio.run(svc.ask(AskRequest(question="What are the fees for a PAN card?", language="en")))
     assert called_models == ["gemini-3.8-flash"]
-    assert resp.status == "unsupported_topic"
+    assert resp.status == "answered"
+    assert resp.is_simplified is True
 
 
 def test_ask_stream_uses_compact_guide_and_skips_asked_followups(app):
@@ -164,3 +165,88 @@ def test_ask_stream_uses_compact_guide_and_skips_asked_followups(app):
     full_meta = [payload for kind, payload in full_events if kind == "meta"][0]
     assert full_meta.guide_display == "full"
     assert full_meta.steps
+
+
+def test_embedding_disk_cache_reuses_unchanged_chunks(tmp_path, app):
+    from app.rag.retriever import HybridRetriever
+
+    cache_file = tmp_path / "emb_cache.json"
+    calls = []
+
+    def make_retriever():
+        r = HybridRetriever(
+            app.state.settings.guides_dir,
+            app.state.service_catalog,
+            allow_unverified=True,
+            api_key="",
+            embedding_model="gemini-embedding-001",
+            cache_path=cache_file,
+        )
+        fake_client = MagicMock()
+
+        def fake_embed(*, model, contents):
+            if isinstance(contents, list):
+                calls.append(len(contents))
+                return SimpleNamespace(
+                    embeddings=[SimpleNamespace(values=[1.0, 0.0, 0.0]) for _ in contents]
+                )
+            return SimpleNamespace(embeddings=[SimpleNamespace(values=[1.0, 0.0, 0.0])])
+
+        fake_client.models.embed_content.side_effect = fake_embed
+        r._client = fake_client
+        return r
+
+    r1 = make_retriever()
+    stats1 = r1.warmup()
+    assert stats1["embedded"] == len(r1._chunks)
+    assert stats1["cached"] == 0
+    assert cache_file.is_file()
+    assert len(calls) == 1
+
+    # Second instance (simulating restart) must hit disk cache with 0 embed calls
+    r2 = make_retriever()
+    stats2 = r2.warmup()
+    assert stats2["embedded"] == 0
+    assert stats2["cached"] == len(r2._chunks)
+    assert len(calls) == 1
+
+
+def test_model_trace_records_fallback_http_code_and_latency(app):
+    svc = _make_ask_service(
+        app,
+        model="gemini-3.8",
+        fallback_models=["gemini-3.5-flash-lite"],
+    )
+
+    def fake_gen(*, model, contents, config):
+        if model == "gemini-3.8":
+            raise genai_errors.ClientError(
+                404,
+                {"error": {"code": 404, "message": "not found", "status": "NOT_FOUND"}},
+            )
+        return SimpleNamespace(
+            text=json.dumps(
+                {
+                    "intent": "information",
+                    "status": "answered",
+                    "topic_id": "pan_card",
+                    "service_ids": ["pan_card"],
+                    "answer": "PAN fee is Rs 107.",
+                    "steps": [],
+                    "follow_up_suggestions": [],
+                }
+            )
+        )
+
+    svc._client = MagicMock()
+    svc._client.models.generate_content.side_effect = fake_gen
+    svc._retriever._client = None
+
+    asyncio.run(svc.ask(AskRequest(question="PAN fees?", language="en")))
+    assert svc.last_trace is not None
+    assert svc.last_trace["primary_model"] == "gemini-3.8"
+    assert svc.last_trace["model_used"] == "gemini-3.5-flash-lite"
+    assert svc.last_trace["fallback_errors"] == [
+        {"model": "gemini-3.8", "status_code": 404, "error": "ClientError"}
+    ]
+    assert svc.last_trace["latency_ms"] >= 0.0
