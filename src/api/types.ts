@@ -133,6 +133,11 @@ export interface ComplaintOut {
   language: Language;
   assigned_officer_id: number | null;
   assigned_officer_name: string | null;
+  linked_to_complaint_id?: number | null;
+  linked_to_reference_no?: string | null;
+  predicted_topic_id?: string | null;
+  prediction_confidence?: number | null;
+  needs_review?: boolean;
   is_demo: boolean;
   created_at: string;
   updated_at: string;

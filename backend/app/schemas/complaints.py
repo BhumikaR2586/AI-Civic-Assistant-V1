@@ -111,6 +111,11 @@ class ComplaintOut(BaseModel):
     language: Language
     assigned_officer_id: int | None = None
     assigned_officer_name: str | None = None
+    linked_to_complaint_id: int | None = None
+    linked_to_reference_no: str | None = None
+    predicted_topic_id: str | None = None
+    prediction_confidence: float | None = None
+    needs_review: bool = False
     is_demo: bool = False
     created_at: datetime
     updated_at: datetime
@@ -150,7 +155,24 @@ class OfficerUpdateRequest(RequestModel):
     status: ComplaintStatus | None = None
     priority: ComplaintPriority | None = None
     assigned_officer_id: int | None = None
+    department_id: str | None = Field(default=None, max_length=64)
     note: str | None = Field(default=None, max_length=1000)
+
+
+class LinkDuplicateRequest(RequestModel):
+    master_complaint_id: int = Field(..., ge=1)
+
+
+class ComplaintCorrectionOut(BaseModel):
+    id: int
+    complaint_id: int
+    original_department_id: str
+    corrected_department_id: str
+    corrected_by_user_id: int | None = None
+    corrected_by_name: str
+    text_snapshot: str
+    language: str
+    created_at: datetime
 
 
 class OfficerStatsResponse(BaseModel):

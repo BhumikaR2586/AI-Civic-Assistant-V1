@@ -268,6 +268,18 @@ export const api = {
     request<T.ComplaintOut>(`/api/v1/officer/complaints/${id}`, undefined, true),
   officerUpdateComplaint: (id: number, body: T.OfficerUpdateRequest) =>
     patch<T.ComplaintOut>(`/api/v1/officer/complaints/${id}`, body, true),
+  officerLinkDuplicate: (id: number, masterComplaintId: number) =>
+    request<T.ComplaintOut>(
+      `/api/v1/officer/complaints/${id}/link-duplicate`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ master_complaint_id: masterComplaintId }),
+      },
+      true,
+    ),
+  officerUnlinkDuplicate: (id: number) =>
+    request<T.ComplaintOut>(`/api/v1/officer/complaints/${id}/link-duplicate`, { method: "DELETE" }, true),
   officerCheckSources: () =>
     post<T.SourceCheckItem[]>("/api/v1/officer/sources/check", {}, true),
 };

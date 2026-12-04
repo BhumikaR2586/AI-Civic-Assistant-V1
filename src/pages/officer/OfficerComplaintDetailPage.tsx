@@ -29,6 +29,7 @@ export function OfficerComplaintDetailPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [linkingId, setLinkingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
@@ -94,6 +95,36 @@ export function OfficerComplaintDetailPage() {
     }
   }
 
+  async function linkAsDuplicate(masterId: number) {
+    if (!complaint || linkingId !== null) return;
+    setLinkingId(masterId);
+    setError(null);
+    try {
+      const updated = await api.officerLinkDuplicate(complaint.id, masterId);
+      setComplaint(updated);
+      setSavedMsg(`Linked as duplicate of ${updated.linked_to_reference_no ?? `#${masterId}`}.`);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLinkingId(null);
+    }
+  }
+
+  async function unlinkDuplicate() {
+    if (!complaint || linkingId !== null) return;
+    setLinkingId(-1);
+    setError(null);
+    try {
+      const updated = await api.officerUnlinkDuplicate(complaint.id);
+      setComplaint(updated);
+      setSavedMsg("Unlinked duplicate association.");
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLinkingId(null);
+    }
+  }
+
   if (loading) {
     return <p className="py-10 text-center text-sm text-slate-600">Loading complaint details…</p>;
   }
@@ -150,6 +181,28 @@ export function OfficerComplaintDetailPage() {
             </div>
 
             <p className="whitespace-pre-line text-sm text-slate-800">{complaint.description}</p>
+
+            {complaint.linked_to_complaint_id && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <span>
+                  Marked as duplicate of master complaint{" "}
+                  <Link
+                    to={`/officer/complaints/${complaint.linked_to_complaint_id}`}
+                    className="font-mono font-semibold underline"
+                  >
+                    {complaint.linked_to_reference_no ?? `#${complaint.linked_to_complaint_id}`}
+                  </Link>
+                </span>
+                <button
+                  type="button"
+                  disabled={linkingId !== null}
+                  onClick={() => void unlinkDuplicate()}
+                  className="font-semibold text-amber-900 underline hover:text-amber-950 disabled:opacity-50"
+                >
+                  Unlink
+                </button>
+              </div>
+            )}
 
             <dl className="grid gap-3 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-2">
               <div>
@@ -246,12 +299,30 @@ export function OfficerComplaintDetailPage() {
                       <p className="font-medium text-slate-900">{item.title}</p>
                       <p className="text-slate-600">{item.department_name}</p>
                     </div>
-                    <Link
-                      to={`/officer/complaints/${item.id}`}
-                      className="font-semibold text-primary-700 hover:underline"
-                    >
-                      Inspect →
-                    </Link>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {complaint.linked_to_complaint_id === item.id ? (
+                        <span className="rounded bg-green-100 px-2 py-0.5 font-semibold text-green-800">
+                          Linked Master
+                        </span>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={linkingId !== null}
+                          loading={linkingId === item.id}
+                          onClick={() => void linkAsDuplicate(item.id)}
+                        >
+                          Link as Duplicate
+                        </Button>
+                      )}
+                      <Link
+                        to={`/officer/complaints/${item.id}`}
+                        className="font-semibold text-primary-700 hover:underline"
+                      >
+                        Inspect →
+                      </Link>
+                    </div>
                   </li>
                 ))}
               </ul>

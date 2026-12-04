@@ -345,6 +345,11 @@ export function OfficerDashboardPage() {
                               {c.reference_no}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              {c.linked_to_complaint_id && (
+                                <span className="rounded border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+                                  Duplicate
+                                </span>
+                              )}
                               {c.sla_overdue && (
                                 <span className="rounded border border-red-300 bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-900">
                                   SLA Overdue

@@ -19,6 +19,7 @@ from app.schemas.complaints import (
     ComplaintOut,
     ComplaintPriority,
     ComplaintStatus,
+    LinkDuplicateRequest,
     OfficerStatsResponse,
     OfficerSummaryOut,
     OfficerUpdateRequest,
@@ -126,6 +127,7 @@ def list_department_complaints(
     stmt = select(Complaint).options(
         joinedload(Complaint.department),
         joinedload(Complaint.assigned_officer),
+        joinedload(Complaint.master_complaint),
         joinedload(Complaint.updates),
     )
     if dept_id:
@@ -325,6 +327,75 @@ def update_department_complaint(
             old_status=old_status,
             new_status=complaint.status,
             note=combined_note,
+        )
+    )
+    db.commit()
+    return serialize_complaint(load_complaint_by_id(db, complaint.id))
+
+
+@router.post("/complaints/{complaint_id}/link-duplicate", response_model=ComplaintOut)
+def link_complaint_as_duplicate(
+    complaint_id: int,
+    body: LinkDuplicateRequest,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> ComplaintOut:
+    complaint = load_complaint_by_id(db, complaint_id)
+    _assert_can_access(officer, complaint)
+
+    if body.master_complaint_id == complaint.id:
+        raise AppError("invalid_duplicate_link", "Cannot link a complaint to itself.", 422)
+
+    master = load_complaint_by_id(db, body.master_complaint_id)
+    if officer.role != "admin" and master.department_id != officer.department_id:
+        raise AppError("forbidden", "Master complaint belongs to another department.", 403)
+    if master.linked_to_complaint_id is not None:
+        raise AppError(
+            "master_is_duplicate",
+            "Selected master complaint is already linked as a duplicate of another complaint.",
+            422,
+        )
+
+    complaint.linked_to_complaint_id = master.id
+    complaint.updated_at = datetime.now(timezone.utc)
+    db.add(
+        ComplaintUpdate(
+            complaint_id=complaint.id,
+            actor_name=officer.full_name,
+            actor_role=officer.role,
+            actor_user_id=officer.id,
+            old_status=complaint.status,
+            new_status=complaint.status,
+            note=f"Linked as duplicate of master complaint {master.reference_no}.",
+        )
+    )
+    db.commit()
+    return serialize_complaint(load_complaint_by_id(db, complaint.id))
+
+
+@router.delete("/complaints/{complaint_id}/link-duplicate", response_model=ComplaintOut)
+def unlink_complaint_duplicate(
+    complaint_id: int,
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> ComplaintOut:
+    complaint = load_complaint_by_id(db, complaint_id)
+    _assert_can_access(officer, complaint)
+    if complaint.linked_to_complaint_id is None:
+        return serialize_complaint(complaint)
+
+    prev_ref = complaint.master_complaint.reference_no if complaint.master_complaint else str(complaint.linked_to_complaint_id)
+    complaint.linked_to_complaint_id = None
+    complaint.updated_at = datetime.now(timezone.utc)
+    db.add(
+        ComplaintUpdate(
+            complaint_id=complaint.id,
+            actor_name=officer.full_name,
+            actor_role=officer.role,
+            actor_user_id=officer.id,
+            old_status=complaint.status,
+            new_status=complaint.status,
+            note=f"Unlinked duplicate association from {prev_ref}.",
         )
     )
     db.commit()

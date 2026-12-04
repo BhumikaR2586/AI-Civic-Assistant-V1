@@ -29,9 +29,18 @@ def ensure_schema_columns(engine: Engine) -> None:
     insp = inspect(engine)
     if "complaints" in insp.get_table_names():
         cols = {c["name"] for c in insp.get_columns("complaints")}
-        if "upvotes" not in cols:
+        migrations = (
+            ("upvotes", "ALTER TABLE complaints ADD COLUMN upvotes INTEGER NOT NULL DEFAULT 0"),
+            ("linked_to_complaint_id", "ALTER TABLE complaints ADD COLUMN linked_to_complaint_id INTEGER REFERENCES complaints(id)"),
+            ("predicted_topic_id", "ALTER TABLE complaints ADD COLUMN predicted_topic_id VARCHAR(64)"),
+            ("prediction_confidence", "ALTER TABLE complaints ADD COLUMN prediction_confidence FLOAT"),
+            ("needs_review", "ALTER TABLE complaints ADD COLUMN needs_review BOOLEAN NOT NULL DEFAULT FALSE"),
+        )
+        missing_ddl = [ddl for col_name, ddl in migrations if col_name not in cols]
+        if missing_ddl:
             with engine.begin() as conn:
-                conn.execute(text("ALTER TABLE complaints ADD COLUMN upvotes INTEGER NOT NULL DEFAULT 0"))
+                for ddl in missing_ddl:
+                    conn.execute(text(ddl))
 
 
 def get_db(request: Request) -> Generator[Session, None, None]:

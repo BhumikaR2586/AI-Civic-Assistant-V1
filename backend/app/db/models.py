@@ -78,6 +78,12 @@ class Complaint(Base):
     assigned_officer_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("users.id"), nullable=True, index=True
     )
+    linked_to_complaint_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("complaints.id"), nullable=True, index=True
+    )
+    predicted_topic_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prediction_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
@@ -89,6 +95,9 @@ class Complaint(Base):
     assigned_officer: Mapped[User | None] = relationship(
         back_populates="assigned_complaints", foreign_keys=[assigned_officer_id]
     )
+    master_complaint: Mapped["Complaint | None"] = relationship(
+        remote_side=[id], foreign_keys=[linked_to_complaint_id]
+    )
     updates: Mapped[list["ComplaintUpdate"]] = relationship(
         back_populates="complaint",
         cascade="all, delete-orphan",
@@ -97,6 +106,11 @@ class Complaint(Base):
     upvote_records: Mapped[list["ComplaintUpvote"]] = relationship(
         back_populates="complaint",
         cascade="all, delete-orphan",
+    )
+    corrections: Mapped[list["ComplaintCorrection"]] = relationship(
+        back_populates="complaint",
+        cascade="all, delete-orphan",
+        order_by="ComplaintCorrection.created_at.desc()",
     )
 
 
@@ -134,6 +148,28 @@ class ComplaintUpvote(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     complaint: Mapped[Complaint] = relationship(back_populates="upvote_records")
+
+
+class ComplaintCorrection(Base):
+    """Officer-corrected department assignments for active-learning feedback (officer/admin access only)."""
+
+    __tablename__ = "complaint_corrections"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    complaint_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("complaints.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    original_department_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    corrected_department_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    corrected_by_user_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id"), nullable=True
+    )
+    corrected_by_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    text_snapshot: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    complaint: Mapped[Complaint] = relationship(back_populates="corrections")
 
 
 class FeedbackEntry(Base):

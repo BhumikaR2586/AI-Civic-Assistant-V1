@@ -40,6 +40,11 @@ def serialize_complaint(c: Complaint, *, mask_citizen: bool = False) -> Complain
         language=c.language,  # type: ignore[arg-type]
         assigned_officer_id=c.assigned_officer_id,
         assigned_officer_name=c.assigned_officer.full_name if c.assigned_officer else None,
+        linked_to_complaint_id=c.linked_to_complaint_id,
+        linked_to_reference_no=c.master_complaint.reference_no if c.master_complaint else None,
+        predicted_topic_id=c.predicted_topic_id,
+        prediction_confidence=c.prediction_confidence,
+        needs_review=bool(c.needs_review),
         is_demo=c.is_demo,
         created_at=c.created_at,
         updated_at=c.updated_at,
@@ -162,6 +167,7 @@ def load_complaint_by_id(db: Session, complaint_id: int) -> Complaint:
         .options(
             joinedload(Complaint.department),
             joinedload(Complaint.assigned_officer),
+            joinedload(Complaint.master_complaint),
             joinedload(Complaint.updates),
         )
         .where(Complaint.id == complaint_id)
@@ -179,6 +185,7 @@ def load_complaint_by_ref(db: Session, reference_no: str) -> Complaint:
         .options(
             joinedload(Complaint.department),
             joinedload(Complaint.assigned_officer),
+            joinedload(Complaint.master_complaint),
             joinedload(Complaint.updates),
         )
         .where(Complaint.reference_no == reference_no.strip().upper())
@@ -205,6 +212,7 @@ def find_nearby_open_complaints(
             Complaint.status.in_(["submitted", "assigned", "in_progress"]),
             Complaint.latitude.is_not(None),
             Complaint.longitude.is_not(None),
+            Complaint.linked_to_complaint_id.is_(None),
         )
     )
     if topic_id:
