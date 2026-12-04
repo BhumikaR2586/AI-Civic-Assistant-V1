@@ -1,6 +1,6 @@
 # Mumbai Civic & Document AI Assistant
 
-An independent, multilingual (`English`, `Hindi`, `Marathi`) citizen-facing assistant and municipal complaint workbench. It helps citizens explore official document procedures (Aadhaar, PAN, Passport, Voter ID, Driving Licence, Maharashtra certificates, and Mumbai BMC services), chat with a grounded Gemini RAG assistant, report & track civic complaints on an interactive map, and lets department officers manage complaints assigned to their department.
+An independent, multilingual (`English`, `Hindi`, `Marathi`, plus `Hinglish` and Romanized Marathi support) citizen-facing assistant and municipal complaint workbench. It helps citizens explore official document procedures (Aadhaar, PAN, Passport, Voter ID, Driving Licence, Maharashtra certificates, and Mumbai BMC services), chat with a grounded hybrid-RAG assistant, submit & track civic complaints with ML classification and duplicate detection, and lets department officers manage, merge, reassign, and analyze complaints.
 
 > **Disclaimer:** This is an independent civic guidance and student project tool—not an official Brihanmumbai Municipal Corporation (BMC) or Government of India portal. Always confirm fees and procedures on the official linked `.gov.in` portals.
 
@@ -9,36 +9,29 @@ An independent, multilingual (`English`, `Hindi`, `Marathi`) citizen-facing assi
 ## Features
 
 - **Document & Civic Guides Directory (`/`)**: Searchable, filterable directory across Central India IDs (`Aadhaar`, `PAN`, `Instant e-PAN`, `Passport`, `Voter ID`, `Driving Licence`, `DigiLocker`), Maharashtra State (`Aaple Sarkar` Caste/Income/Domicile/Gumasta), and Mumbai BMC services with required document checklists, fees, timelines, and step-by-step instructions.
-- **Conversational Gemini RAG Chatbot (`/ask`)**: Multi-turn chat with Server-Sent Events (SSE) token streaming, hybrid lexical + Gemini embedding retrieval over verified guides, PostgreSQL session history, follow-up suggestions, and feedback tracking. Falls back cleanly to deterministic rule-based matching when `GEMINI_API_KEY` is unset.
-- **Civic Complaint Reporting, Nearby Duplicate Detection & Tracking (`/complaints`, `/complaints/:id`)**:
-  - AI-assisted issue classification, location extraction, and editable BMC complaint drafts.
-  - Interactive Leaflet + OpenStreetMap pin picker (click/drag pin, address search via Nominatim, or GPS).
-  - Automatic detection of similar open complaints within 250m with **+1 Support** upvotes (auto-escalating priority to `high` at 5 supports) and live tracking by reference number (`MCA-YYYY-XXXX`).
-- **Department-Level Officer Workbench & Map (`/officer/login`, `/officer`, `/officer/complaints/:id`)**:
-  - JWT-authenticated role & department isolation (Roads & Traffic, Solid Waste, Storm Water Drains, Hydraulic Engineering, Streetlights, plus Admin).
-  - Clustered Leaflet complaint map (`leaflet.markercluster`), Ward Zones overlay, Hotspot intensity view, SLA overdue tracking, CSV export, and live `.gov.in` source link verification.
-- **About & Trust (`/about`)**: Displays the independence notice, grounding/privacy model, and allow-listed official government domains.
+- **Conversational Hybrid-RAG Chatbot (`/ask`)**:
+  - Multi-turn SSE streaming backed by disk-cached `gemini-embedding-001` + lexical BM25/IDF retrieval, automatic Gemini model fallback logging, standalone follow-up rewriting, inline number/fee verification, prompt-injection + score refusal, and deterministic rule-based fallback.
+- **Civic Complaint Portal, Offline Classifier & Duplicate Detection (`/complaints`, `/complaints/:id`)**:
+  - **Analyze cascade:** Offline calibrated TF-IDF + `LinearSVC` classifier (`backend/app/models/complaint_classifier.joblib`, returning confidence & `"Why this category"` explanation terms) → Gemini (if available) → keyword rules. Starts cleanly with fallback even if model files are absent.
+  - **Interactive Leaflet + OpenStreetMap pin picker** (GPS/Nominatim search auto-fills address & landmark) + non-sequential tracking references (`MCA-YYYY-XXXXXX`).
+  - **ML Duplicate Detection:** `GET /api/v1/complaints/nearby` ranks open complaints within `250m` using a learned Random Forest combining spatial distance, TF-IDF cosine similarity, and topic match (`duplicate_detector.joblib`), supporting persistent one-vote-per-client/IP **+1 Support**.
+- **Department Officer Workbench, Feedback Loop & Analytics (`/officer/login`, `/officer`, `/officer/complaints/:id`)**:
+  - JWT-authenticated role & department isolation (`officer` / `admin`), low-confidence `needs_review` queue, cluster merge view (`Link as Duplicate` to master complaint), department reassignment audit trail (`complaint_corrections`), clustered Leaflet map with approximate Ward Zones overlay, CSV export, and **Analytics & Haversine DBSCAN Spatial Clusters** (`GET /api/v1/officer/analytics`, clearly labeled when demo data is included).
 
 ---
 
 ## Tech Stack
 
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS 3, React Router 6, Leaflet (`react-leaflet` + `leaflet.markercluster`)
-- **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2.0, `psycopg` (PostgreSQL), PyJWT, `bcrypt`, `google-genai`, `httpx`, PyYAML
+- **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2.0, `psycopg` (PostgreSQL) / SQLite, PyJWT, `bcrypt`, `google-genai`, `scikit-learn`, `joblib`, `pandas`, `numpy`, `matplotlib`, `httpx`, PyYAML
 
 ---
 
-## Local Setup
+## Local Setup (Windows PowerShell)
 
-### 1. Database (PostgreSQL in WSL or local)
-Ensure PostgreSQL is running and create the database/user (or update `DATABASE_URL` in `backend/.env`):
+### 1. Database (PostgreSQL in WSL2 or SQLite)
+Ensure PostgreSQL is running and create the database/user (or set `DATABASE_URL` in `backend/.env`):
 
-```bash
-psql -c "CREATE ROLE civic WITH LOGIN PASSWORD 'civic_dev_pass';"
-createdb -O civic civic_assistant
-```
-
-If using PostgreSQL inside WSL2 on Windows, keep WSL running while developing:
 ```powershell
 wsl -u root -e bash -c "service postgresql start; sleep infinity"
 ```
@@ -53,7 +46,7 @@ python -m venv .venv
 Configure `backend/.env` (copy from `backend/.env.example`):
 - `DATABASE_URL=postgresql+psycopg://civic:civic_dev_pass@localhost:5432/civic_assistant`
 - `JWT_SECRET=<your-32+-byte-secret>`
-- `GEMINI_API_KEY=<optional-gemini-api-key>` (optional; uses rule-based fallback if empty)
+- `GEMINI_API_KEY=<optional-gemini-api-key>` (all core classifier, duplicate, and rule paths also work offline without a key)
 
 Seed departments and officer accounts:
 ```powershell
@@ -75,15 +68,42 @@ npm run dev      # http://localhost:5173
 
 ---
 
-## Testing & Verification
+## Evaluation, Retraining & Testing (Windows PowerShell)
 
-- **Backend tests:**
+All evaluation tables, datasets, thresholds, and limitations are documented in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+
+- **Offline complaint classifier evaluation & model export (`complaint_classifier.joblib`):**
+  ```powershell
+  cd backend
+  ..\.venv\Scripts\python.exe -u scripts\evaluate_classifier.py
+  ```
+- **Offline duplicate detection evaluation & PR curves (`duplicate_detector.joblib`):**
+  ```powershell
+  cd backend
+  ..\.venv\Scripts\python.exe -u scripts\evaluate_duplicates.py
+  ```
+- **Optional cached Gemini & `gemini-embedding-001` benchmarks (paced under Free Tier rate limits):**
+  ```powershell
+  cd backend
+  ..\.venv\Scripts\python.exe -u scripts\evaluate_classifier_gemini.py
+  ..\.venv\Scripts\python.exe -u scripts\evaluate_duplicates_gemini.py
+  ```
+- **Retrain classifier from officer corrections (reports before/after on held-out human test):**
+  ```powershell
+  cd backend
+  ..\.venv\Scripts\python.exe -u scripts\retrain_from_corrections.py
+  ```
+- **Chatbot RAG evaluation (`DRAFT` set and `--frozen` held-out evaluation):**
+  ```powershell
+  cd backend
+  ..\.venv\Scripts\python.exe -u scripts\evaluate_chatbot.py
+  ..\.venv\Scripts\python.exe -u scripts\evaluate_chatbot.py --frozen --questions eval\questions_heldout.json
+  ```
+- **Full automated backend tests & frontend build:**
   ```powershell
   cd backend
   ..\.venv\Scripts\pytest.exe tests
-  ```
-- **Frontend typecheck & production build:**
-  ```powershell
+  cd ..
   npm run typecheck
   npm run build
   ```
