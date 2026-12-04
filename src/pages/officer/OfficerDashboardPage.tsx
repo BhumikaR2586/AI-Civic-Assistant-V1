@@ -29,6 +29,7 @@ export function OfficerDashboardPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
   const [overdueOnly, setOverdueOnly] = useState(false);
+  const [needsReviewOnly, setNeedsReviewOnly] = useState(false);
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [loading, setLoading] = useState(true);
@@ -69,6 +70,7 @@ export function OfficerDashboardPage() {
           priority: priorityFilter || undefined,
           department_id: deptParam,
           overdue_only: overdueOnly,
+          needs_review: needsReviewOnly,
           q: search.trim() || undefined,
         }),
         api.officerMapPins({
@@ -86,7 +88,7 @@ export function OfficerDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [user, adminDeptFilter, statusFilter, priorityFilter, overdueOnly, search]);
+  }, [user, adminDeptFilter, statusFilter, priorityFilter, overdueOnly, needsReviewOnly, search]);
 
   useEffect(() => {
     void loadData();
@@ -167,7 +169,7 @@ export function OfficerDashboardPage() {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           <StatCard label="Total" value={stats.total} tone="slate" />
           <StatCard label="Submitted" value={stats.submitted} tone="red" />
           <StatCard label="Assigned" value={stats.assigned} tone="blue" />
@@ -175,6 +177,7 @@ export function OfficerDashboardPage() {
           <StatCard label="Resolved" value={stats.resolved} tone="green" />
           <StatCard label="High Priority Open" value={stats.high_priority} tone="red" />
           <StatCard label="Overdue SLA" value={stats.overdue_sla ?? 0} tone="red" />
+          <StatCard label="Needs Review" value={stats.needs_review ?? 0} tone="amber" />
         </div>
       )}
 
@@ -238,6 +241,16 @@ export function OfficerDashboardPage() {
               className="rounded border-slate-300"
             />
             Overdue SLA only
+          </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-amber-800">
+            <input
+              type="checkbox"
+              checked={needsReviewOnly}
+              onChange={(e) => setNeedsReviewOnly(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Needs Review ({stats?.needs_review ?? 0})
           </label>
 
           <div className="ml-auto inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
@@ -345,6 +358,11 @@ export function OfficerDashboardPage() {
                               {c.reference_no}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              {c.needs_review && (
+                                <span className="rounded border border-amber-400 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+                                  Needs Review
+                                </span>
+                              )}
                               {c.linked_to_complaint_id && (
                                 <span className="rounded border border-amber-300 bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900">
                                   Duplicate

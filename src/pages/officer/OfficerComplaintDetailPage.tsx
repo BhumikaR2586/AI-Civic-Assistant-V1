@@ -7,6 +7,7 @@ import type {
   ComplaintOut,
   ComplaintPriority,
   ComplaintStatus,
+  DepartmentOut,
   NearbyComplaintOut,
   OfficerSummaryOut,
 } from "@/api/types";
@@ -21,7 +22,9 @@ export function OfficerComplaintDetailPage() {
 
   const [complaint, setComplaint] = useState<ComplaintOut | null>(null);
   const [officers, setOfficers] = useState<OfficerSummaryOut[]>([]);
+  const [departments, setDepartments] = useState<DepartmentOut[]>([]);
   const [related, setRelated] = useState<NearbyComplaintOut[]>([]);
+  const [departmentId, setDepartmentId] = useState<string>("");
   const [status, setStatus] = useState<ComplaintStatus>("submitted");
   const [priority, setPriority] = useState<ComplaintPriority>("medium");
   const [assigneeId, setAssigneeId] = useState<string>("");
@@ -45,10 +48,12 @@ export function OfficerComplaintDetailPage() {
       return;
     }
     setLoading(true);
+    api.departments().then(setDepartments).catch(() => setDepartments([]));
     api
       .officerComplaint(numId)
       .then((c) => {
         setComplaint(c);
+        setDepartmentId(c.department_id);
         setStatus(c.status);
         setPriority(c.priority);
         setAssigneeId(c.assigned_officer_id ? String(c.assigned_officer_id) : "");
@@ -82,10 +87,13 @@ export function OfficerComplaintDetailPage() {
       const updated = await api.officerUpdateComplaint(complaint.id, {
         status,
         priority,
+        department_id: departmentId !== complaint.department_id ? departmentId : undefined,
         assigned_officer_id: assigneeId ? Number(assigneeId) : undefined,
         note: note.trim() || undefined,
       });
       setComplaint(updated);
+      setDepartmentId(updated.department_id);
+      setAssigneeId(updated.assigned_officer_id ? String(updated.assigned_officer_id) : "");
       setNote("");
       setSavedMsg("Complaint updated and added to timeline.");
     } catch (err) {
@@ -168,9 +176,24 @@ export function OfficerComplaintDetailPage() {
                   {complaint.reference_no}
                 </p>
                 <h1 className="mt-1 text-xl font-semibold text-slate-900">{complaint.title}</h1>
-                <p className="text-xs text-slate-500">{complaint.department_name}</p>
+                <p className="text-xs text-slate-500">
+                  {complaint.department_name}
+                  {complaint.predicted_topic_id && (
+                    <>
+                      {" · Model: "}
+                      <span className="font-mono">{complaint.predicted_topic_id}</span>
+                      {typeof complaint.prediction_confidence === "number" &&
+                        ` (${Math.round(complaint.prediction_confidence * 100)}%)`}
+                    </>
+                  )}
+                </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                {complaint.needs_review && (
+                  <span className="rounded-full border border-amber-400 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                    Needs Review
+                  </span>
+                )}
                 <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${st.badge}`}>
                   {st.label}
                 </span>
@@ -334,6 +357,29 @@ export function OfficerComplaintDetailPage() {
           <Card className="sticky top-20 space-y-4">
             <h2 className="text-base font-semibold text-slate-900">Handle Complaint</h2>
             <form onSubmit={onUpdate} className="space-y-4">
+              <div>
+                <label htmlFor="dept-select" className="block text-sm font-medium text-slate-800">
+                  Department (Correction / Reassign)
+                </label>
+                <select
+                  id="dept-select"
+                  value={departmentId}
+                  onChange={(e) => {
+                    setDepartmentId(e.target.value);
+                    if (e.target.value !== complaint.department_id) {
+                      setAssigneeId("");
+                    }
+                  }}
+                  className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                >
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div>
                 <label htmlFor="st-select" className="block text-sm font-medium text-slate-800">
                   Status

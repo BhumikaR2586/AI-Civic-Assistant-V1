@@ -222,12 +222,14 @@ export const api = {
     ward?: string;
     department_id?: string;
     overdue_only?: boolean;
+    needs_review?: boolean;
     q?: string;
   } = {}) =>
     request<T.ComplaintListResponse>(
       `/api/v1/officer/complaints${qs({
         ...filters,
         overdue_only: filters.overdue_only ? "true" : undefined,
+        needs_review: filters.needs_review ? "true" : undefined,
       })}`,
       undefined,
       true,

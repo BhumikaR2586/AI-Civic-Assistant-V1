@@ -184,6 +184,7 @@ export interface OfficerStatsResponse {
   rejected: number;
   high_priority: number;
   overdue_sla?: number;
+  needs_review?: number;
 }
 
 export interface NearbyComplaintOut {
@@ -216,6 +217,7 @@ export interface OfficerUpdateRequest {
   status?: ComplaintStatus;
   priority?: ComplaintPriority;
   assigned_officer_id?: number;
+  department_id?: string;
   note?: string;
 }
 

@@ -186,6 +186,7 @@ class OfficerStatsResponse(BaseModel):
     rejected: int
     high_priority: int
     overdue_sla: int = 0
+    needs_review: int = 0
 
 
 class NearbyComplaintOut(BaseModel):

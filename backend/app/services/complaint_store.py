@@ -107,6 +107,9 @@ def create_complaint(
     req: ComplaintCreateRequest,
     *,
     is_demo: bool = False,
+    predicted_topic_id: str | None = None,
+    prediction_confidence: float | None = None,
+    needs_review: bool = False,
 ) -> Complaint:
     topic = topics.get(req.category_id)
     if topic is None or not topic.complaint_enabled:
@@ -142,6 +145,9 @@ def create_complaint(
         language=req.language,
         citizen_name=req.citizen_name,
         citizen_contact=req.citizen_contact,
+        predicted_topic_id=predicted_topic_id,
+        prediction_confidence=prediction_confidence,
+        needs_review=needs_review,
         is_demo=is_demo,
     )
     db.add(complaint)

@@ -9,11 +9,12 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.auth import get_current_officer
 from app.db.base import get_db
-from app.db.models import Complaint, ComplaintUpdate, Department, User
+from app.db.models import Complaint, ComplaintCorrection, ComplaintUpdate, Department, User
 from app.domain.geo import is_sla_overdue
 from app.domain.source_checker import SourceCheckItem, check_catalog_urls
 from app.errors import AppError
 from app.schemas.complaints import (
+    ComplaintCorrectionOut,
     ComplaintListResponse,
     ComplaintMapResponse,
     ComplaintOut,
@@ -78,6 +79,14 @@ def officer_stats(
     open_rows = db.execute(open_stmt).all()
     overdue_sla = sum(1 for st, pr, cr in open_rows if is_sla_overdue(st, pr, cr))
 
+    nr_stmt = select(func.count(Complaint.id)).where(
+        Complaint.needs_review.is_(True),
+        Complaint.status.notin_(["resolved", "rejected"]),
+    )
+    if dept_id:
+        nr_stmt = nr_stmt.where(Complaint.department_id == dept_id)
+    needs_review_count = db.execute(nr_stmt).scalar_one()
+
     total = sum(counts.values())
     return OfficerStatsResponse(
         department_id=dept_id,
@@ -90,6 +99,7 @@ def officer_stats(
         rejected=counts.get("rejected", 0),
         high_priority=high_priority,
         overdue_sla=overdue_sla,
+        needs_review=needs_review_count,
     )
 
 
@@ -117,6 +127,7 @@ def list_department_complaints(
     ward: str | None = None,
     department_id: str | None = None,
     overdue_only: bool = False,
+    needs_review: bool = False,
     q: str | None = Query(default=None, max_length=120),
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
@@ -138,6 +149,8 @@ def list_department_complaints(
         stmt = stmt.where(Complaint.priority == priority)
     if ward:
         stmt = stmt.where(Complaint.ward.ilike(f"%{ward.strip()}%"))
+    if needs_review:
+        stmt = stmt.where(Complaint.needs_review.is_(True))
     if q and q.strip():
         pattern = f"%{q.strip()}%"
         stmt = stmt.where(
@@ -172,6 +185,7 @@ def export_department_complaints_csv(
     priority: ComplaintPriority | None = None,
     department_id: str | None = None,
     overdue_only: bool = False,
+    needs_review: bool = False,
     q: str | None = Query(default=None, max_length=120),
     officer: User = Depends(get_current_officer),
     db: Session = Depends(get_db),
@@ -278,6 +292,7 @@ def get_department_complaint(
 def update_department_complaint(
     complaint_id: int,
     body: OfficerUpdateRequest,
+    request: Request,
     officer: User = Depends(get_current_officer),
     db: Session = Depends(get_db),
 ) -> ComplaintOut:
@@ -286,6 +301,40 @@ def update_department_complaint(
 
     old_status = complaint.status
     changes: list[str] = []
+
+    if body.department_id is not None and body.department_id != complaint.department_id:
+        topic = request.app.state.topics.get(body.department_id)
+        target_dept = db.get(Department, body.department_id)
+        if target_dept is None and (topic is None or not topic.complaint_enabled):
+            raise AppError("unknown_category", "Target department not found.", 422)
+        if target_dept is None and topic is not None:
+            target_dept = Department(
+                id=topic.id,
+                name=topic.name,
+                names=topic.names,
+                description=topic.description,
+            )
+            db.add(target_dept)
+            db.flush()
+
+        old_dept = complaint.department_id
+        orig_pred = complaint.predicted_topic_id or old_dept
+        complaint.department_id = body.department_id
+        complaint.topic_id = body.department_id
+        if complaint.assigned_officer_id and body.assigned_officer_id is None:
+            complaint.assigned_officer_id = None
+        db.add(
+            ComplaintCorrection(
+                complaint_id=complaint.id,
+                original_department_id=orig_pred,
+                corrected_department_id=body.department_id,
+                corrected_by_user_id=officer.id,
+                corrected_by_name=officer.full_name,
+                text_snapshot=complaint.description,
+                language=complaint.language,
+            )
+        )
+        changes.append(f"Reassigned department from {old_dept} to {body.department_id}")
 
     if body.status is not None and body.status != complaint.status:
         complaint.status = body.status
@@ -311,8 +360,9 @@ def update_department_complaint(
 
     note_text = (body.note or "").strip()
     if not changes and not note_text:
-        raise AppError("no_changes", "Provide a status, priority, assignee, or note to update.", 422)
+        raise AppError("no_changes", "Provide a status, priority, department, assignee, or note to update.", 422)
 
+    complaint.needs_review = False
     combined_note = note_text or "; ".join(changes)
     if note_text and changes:
         combined_note = f"{'; '.join(changes)}. {note_text}"
@@ -331,6 +381,40 @@ def update_department_complaint(
     )
     db.commit()
     return serialize_complaint(load_complaint_by_id(db, complaint.id))
+
+
+@router.get("/corrections", response_model=list[ComplaintCorrectionOut])
+def list_department_corrections(
+    department_id: str | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> list[ComplaintCorrectionOut]:
+    """List officer department reassignments (restricted to authenticated officers/admins)."""
+    dept_id = _scoped_dept(officer, department_id)
+    stmt = select(ComplaintCorrection).order_by(ComplaintCorrection.created_at.desc()).limit(limit)
+    if dept_id:
+        stmt = stmt.where(
+            or_(
+                ComplaintCorrection.original_department_id == dept_id,
+                ComplaintCorrection.corrected_department_id == dept_id,
+            )
+        )
+    rows = db.execute(stmt).scalars().all()
+    return [
+        ComplaintCorrectionOut(
+            id=r.id,
+            complaint_id=r.complaint_id,
+            original_department_id=r.original_department_id,
+            corrected_department_id=r.corrected_department_id,
+            corrected_by_user_id=r.corrected_by_user_id,
+            corrected_by_name=r.corrected_by_name,
+            text_snapshot=r.text_snapshot,
+            language=r.language,
+            created_at=r.created_at,
+        )
+        for r in rows
+    ]
 
 
 @router.post("/complaints/{complaint_id}/link-duplicate", response_model=ComplaintOut)

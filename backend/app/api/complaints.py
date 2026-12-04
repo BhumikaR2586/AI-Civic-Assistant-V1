@@ -115,7 +115,27 @@ def submit_complaint(
     request: Request,
     db: Session = Depends(get_db),
 ) -> ComplaintOut:
-    complaint = create_complaint(db, request.app.state.topics, body)
+    predicted_topic_id: str | None = None
+    prediction_confidence: float | None = None
+    needs_review = False
+    trained_clf = getattr(request.app.state, "trained_classifier", None)
+    if trained_clf is not None and trained_clf.is_available:
+        pred = trained_clf.predict(body.description)
+        if pred is not None:
+            predicted_topic_id = pred.category_id
+            prediction_confidence = pred.confidence
+            needs_review = pred.confidence < trained_clf.confidence_threshold
+        else:
+            needs_review = True
+
+    complaint = create_complaint(
+        db,
+        request.app.state.topics,
+        body,
+        predicted_topic_id=predicted_topic_id,
+        prediction_confidence=prediction_confidence,
+        needs_review=needs_review,
+    )
     return serialize_complaint(complaint)
 
 
