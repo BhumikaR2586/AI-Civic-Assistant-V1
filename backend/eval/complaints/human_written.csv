@@ -1,0 +1,162 @@
+id,text,language,department_label,source
+C18523,आमच्या इमारतीसमोरचा रस्ता पूर्ण उखडला आहे.,mr,roads_potholes,human
+C14348,कूड़ा गाड़ी आई थी लेकिन हमारी इमारत के सामने का कचरा वैसे ही छोड़ गई।,hi,solid_waste,human
+C21304,Building chya gate javalcha kachra lavkar uchla.,marathi_roman,solid_waste,human
+C17591,"Subah se tap mein pani nahi aa raha, koi notice bhi nahi tha.",hinglish,water_supply,human
+C88695,सुबह से नल में पानी नहीं आ रहा और कोई सूचना भी नहीं मिली।,hi,water_supply,human
+C80100,फुटपाथ के पास नाली का ढक्कन टूटा हुआ है।,hi,drainage,human
+C16959,पावसामुळे रस्त्याच्या कडेला माती वाहून गेली आहे आणि खड्डा तयार झाला आहे.,mr,roads_potholes,human
+C21041,Water is collecting outside the entrance because the storm drain is blocked.,en,drainage,human
+C73358,स्कूल के पास का गड्ढा बारिश में पानी से भर जाता है।,hi,roads_potholes,human
+C88575,Building baherchya nalya madhun khup durgandhi yete.,marathi_roman,drainage,human
+C43646,Water is overflowing from the roadside pipe joint and wasting continuously.,en,water_supply,human
+C70530,"Our area gets supply at an unpredictable time, so many residents miss it.",en,water_supply,human
+C21154,The public tap near the market has been dry for several days.,en,water_supply,human
+C43509,The road near the market is full of cracks and the damaged part keeps spreading.,en,roads_potholes,human
+C55892,"After a short spell of rain, the lane is already waterlogged.",en,drainage,human
+C47918,There is a leak from the public water pipe and clean water is running down the street.,en,water_supply,human
+C13612,The garbage from the corner plot has not been cleared and flies are gathering there.,en,solid_waste,human
+C25165,The shopkeepers leave cartons and vegetable waste on the road after closing.,en,solid_waste,human
+C86112,"Garbage truck hamari lane skip kar raha hai, please check karo.",hinglish,solid_waste,human
+C85249,The lane outside the clinic has a broken surface and wheelchairs struggle there.,en,roads_potholes,human
+C56154,The drain outside the market is full of silt and needs cleaning.,en,drainage,human
+C56970,The whole stretch near the bus stop becomes dark after sunset.,en,streetlights,human
+C68900,कचराकुंडी भरून वाहतेय आणि आजूबाजूला कचरा पसरलाय.,mr,solid_waste,human
+C48343,जंक्शन वाली लाइट बार बार बंद हो जाती है।,hi,streetlights,human
+C71164,"Valanajaval motha khadda aahe, bike valyanna tras hoto.",marathi_roman,roads_potholes,human
+C71055,The bin outside the grocery shop is full again. People have started leaving bags beside it.,en,solid_waste,human
+C97980,"पाण्याचा दाब खूप कमी आहे, टाकी भरत नाही.",mr,water_supply,human
+C54860,Please look into the waste pile near the school gate; it has been there for days.,en,solid_waste,human
+C57937,Bus stop ke paas shaam ko bahut andhera rehta hai.,hinglish,streetlights,human
+C29631,A patch of road near the signal has sunk and becomes difficult to cross in traffic.,en,roads_potholes,human
+C77391,The roadside drain is overflowing whenever nearby homes release wastewater.,en,drainage,human
+C20888,"सिग्नलच्या आधीचा रस्ता खूप खडबडीत झाला आहे, गाडी हलते.",mr,roads_potholes,human
+C44264,"Tea stall ke peeche waste bags jama ho rahe hain, koi collect nahi karta.",hinglish,solid_waste,human
+C33453,"The road edge has collapsed beside the drain, leaving a dangerous gap.",en,roads_potholes,human
+C18957,Rainwater stays pooled outside the school even after the rain stops.,en,drainage,human
+C58709,थोडा पाऊस झाला तरी इथे पाणी साचतं.,mr,drainage,human
+C20864,Bus stop javal sandhyakali khup andhar asto.,marathi_roman,streetlights,human
+C17519,The drain cover is broken and the opening is exposed on the footpath.,en,drainage,human
+C53919,Water is flowing out of the drain and making the road slippery.,en,drainage,human
+C70310,People are finding it hard to see the broken footpath because the lamp is off.,en,streetlights,human
+C61465,Pavsane rastyachya kadela mati vahun geli ani khadda zala aahe.,marathi_roman,roads_potholes,human
+C18811,School ke paas wala gaddha baarish mein bhar jaata hai.,hinglish,roads_potholes,human
+C13135,आमच्या गल्लीतली गटार तुंबली आहे आणि घाण पाणी रस्त्यावर येतंय.,mr,drainage,human
+C95837,"Panyacha pressure khup kami aahe, tank bharat nahi.",marathi_roman,water_supply,human
+C45541,इमारतीबाहेरच्या नाल्यातून खूप दुर्गंधी येते.,mr,drainage,human
+C82071,Someone keeps leaving household waste beside the closed public toilet.,en,solid_waste,human
+C56295,"Signal se pehle road ka patch uneven hai, gaadi zor se hilti hai.",hinglish,roads_potholes,human
+C92546,"चहाच्या टपरीजवळ कचऱ्याच्या पिशव्या साचल्या आहेत, उचलायला कोणी येत नाही.",mr,solid_waste,human
+C33347,Amchya building bahercha streetlight kahi ratripasun band aahe.,marathi_roman,streetlights,human
+C26130,कूड़ेदान भर गया है और लोग अब सड़क पर कचरा डाल रहे हैं।,hi,solid_waste,human
+C93755,Amchya gallitli gatar tumbli aahe ani ghan pani rastyavar yetay.,marathi_roman,drainage,human
+C30905,Our society's waste collection point is overflowing and the truck has not come recently.,en,solid_waste,human
+C62997,Please inspect the blocked drainage line near the community hall.,en,drainage,human
+C49412,"Hamari gali ka kachra abhi tak nahi uthaya, smell aa rahi hai.",hinglish,solid_waste,human
+C43914,"Amchya gallitla kachra ajun uchalla nahi, khup durgandhi yete.",marathi_roman,solid_waste,human
+C43832,इमारतीच्या गेटजवळचा कचरा लवकर उचलून घ्यावा.,mr,solid_waste,human
+C71722,कचरागाडी आली पण आमच्या इमारतीसमोरचा कचरा तसाच राहिला.,mr,solid_waste,human
+C84644,Road digging was done here but the surface has been left uneven.,en,roads_potholes,human
+C26897,Thoda paus zala tari ithe pani sachta.,marathi_roman,drainage,human
+C15867,गली में खुदाई के बाद सड़क को ठीक से समतल नहीं किया गया।,hi,roads_potholes,human
+C98734,"The footpath tiles are broken and sticking up, making it unsafe to walk.",en,roads_potholes,human
+C97582,The drain outside our building is clogged and the water has nowhere to go.,en,drainage,human
+C71806,थोड़ी बारिश में ही यहां पानी भर जाता है।,hi,drainage,human
+C81672,"मोड़ के पास बड़ा गड्ढा है, बाइक वालों को बहुत परेशानी होती है।",hi,roads_potholes,human
+C57167,Aaj tap ka pani muddy lag raha hai aur smell bhi hai.,hinglish,water_supply,human
+C15571,"वळणाजवळ मोठा खड्डा आहे, दुचाकीस्वारांना त्रास होतोय.",mr,roads_potholes,human
+C70864,"Footpath chya farshya tutlya aahet, chalayla tras hoto.",marathi_roman,roads_potholes,human
+C74989,"Even after the bins were emptied, loose garbage was left all around the spot.",en,solid_waste,human
+C85994,शाळेजवळच्या खड्ड्यात पावसाचं पाणी साचतं.,mr,roads_potholes,human
+C21915,Collection staff emptied the container but left the wet waste scattered around it.,en,solid_waste,human
+C37378,Building ke bahar drain se bahut smell aa rahi hai.,hinglish,drainage,human
+C65370,A large section of the road has worn away near the bus depot.,en,roads_potholes,human
+C36150,Footpath ke paas gutter ka cover toot gaya hai.,hinglish,drainage,human
+C54762,Water is coming for a very short time and the pressure is too low to fill the tank.,en,water_supply,human
+C14300,Only the lower floors seem to be getting water; the upper floors have none.,en,water_supply,human
+C23676,Truck aaya tha but society ke corner ka kachra reh gaya.,hinglish,solid_waste,human
+C47586,Aaj nalach pani gadhul distay ani vas yetoy.,marathi_roman,water_supply,human
+C84796,हमारी गली की नाली जाम है और गंदा पानी सड़क पर आ रहा है।,hi,drainage,human
+C76838,"Drain ka pani wapas road pe aa raha hai, shayad line choke hai.",hinglish,drainage,human
+C15474,बस स्टॉप के पास शाम के बाद बहुत अंधेरा रहता है।,hi,streetlights,human
+C53184,आमच्या इमारतीबाहेरचा स्ट्रीट लाईट अनेक रात्रींपासून बंद आहे.,mr,streetlights,human
+C11790,Our lane's garbage has been sitting there since yesterday and the smell is getting worse.,en,solid_waste,human
+C51767,Stray dogs keep pulling waste out of the open bin near our building.,en,solid_waste,human
+C15077,Junction wali light baar baar band ho jaati hai.,hinglish,streetlights,human
+C32374,"Sakhalpasun nalala pani nahi, kahi notice pan navhta.",marathi_roman,water_supply,human
+C36061,हमारी बिल्डिंग के सामने सड़क टूट गई है और पत्थर बाहर आ रहे हैं।,hi,roads_potholes,human
+C19881,आमच्या भागात पाणीपुरवठा नियमित होत नाही.,mr,water_supply,human
+C91308,The pole light near the playground has been damaged and is leaning.,en,streetlights,human
+C60090,"बस थांब्याजवळ रोज कचरा साचतो, सफाई होत नाही.",mr,solid_waste,human
+C13620,A streetlight keeps flickering and then goes off completely.,en,streetlights,human
+C79720,Amchya building samorcha rasta ukhadla aahe.,marathi_roman,roads_potholes,human
+C43960,Amchya bhagat pani puravatha regular hot nahi.,marathi_roman,water_supply,human
+C51783,The streetlight outside our building has been off for several nights.,en,streetlights,human
+C63003,The gutter seems choked with plastic and rainwater is backing up.,en,drainage,human
+C91305,"Nobody seems to sweep the stretch near the bus stop, even after the market closes.",en,solid_waste,human
+C90115,Ground javalchya khambavarcha diva lagat nahi.,marathi_roman,streetlights,human
+C60599,The light near the junction turns off early while people are still commuting.,en,streetlights,human
+C63620,"Signal adhi rasta khup kharab zala aahe, gadi zorat halate.",marathi_roman,roads_potholes,human
+C50046,"Turn ke paas bada pothole hai, bike walon ko dikkat ho rahi hai.",hinglish,roads_potholes,human
+C96167,Dirty water has overflowed from the manhole and reached the entrance.,en,drainage,human
+C69258,Hamare area mein water supply ka time fix nahi rehta.,hinglish,water_supply,human
+C49884,Playground ke paas pole ka light kaam nahi kar raha.,hinglish,streetlights,human
+C71587,Several footpath slabs are missing near the shops and people have to walk on the road.,en,roads_potholes,human
+C16941,Kacharakundi bharun vahatey ani rastyavar kachra pasarla aahe.,marathi_roman,solid_waste,human
+C78382,Please repair the uneven stretch near the railway approach; it jolts every vehicle.,en,roads_potholes,human
+C59893,The road surface outside our building has broken into loose stones.,en,roads_potholes,human
+C27431,"Pavsach pani nighat nahi, dukana samor barach vel sachta.",marathi_roman,drainage,human
+C24449,हमारी गली में पानी की सप्लाई रोज अलग समय पर आती है।,hi,water_supply,human
+C26582,The pipeline repair seems unfinished and supply has not returned properly.,en,water_supply,human
+C96956,चौकातला दिवा सारखा चालू बंद होतो.,mr,streetlights,human
+C10236,"Footpath ki tiles toot gayi hain, chalna unsafe lagta hai.",hinglish,roads_potholes,human
+C73448,"आमच्या गल्लीतला कचरा अजून उचललेला नाही, खूप दुर्गंधी येतेय.",mr,solid_waste,human
+C84183,The speed breaker near the junction is damaged and barely visible at night.,en,roads_potholes,human
+C41230,Water pressure itna low hai ki tank fill nahi ho raha.,hinglish,water_supply,human
+C25632,"पानी बहुत कम प्रेशर से आता है, टंकी भर नहीं पाती।",hi,water_supply,human
+C87245,बिल्डिंग के बाहर नाले से बहुत बदबू आ रही है।,hi,drainage,human
+C29726,"Building ke saamne road toot gaya hai, stones bahar aa rahe hain.",hinglish,roads_potholes,human
+C65866,Plastic wrappers and food waste are scattered all around the community bin.,en,solid_waste,human
+C58109,Water pressure drops sharply every evening in our lane.,en,water_supply,human
+C97110,Loose gravel from the damaged road is getting thrown toward pedestrians.,en,roads_potholes,human
+C53264,"Chahachya taprijaval kachryachya pishvya sachlya aahet, koni uchalat nahi.",marathi_roman,solid_waste,human
+C78617,"Behind the tea stall, bags of mixed waste are piling up and the bin is still empty.",en,solid_waste,human
+C17873,"हमारी गली में कचरा पड़ा है, सफाई गाड़ी कई दिनों से नहीं आई।",hi,solid_waste,human
+C61115,There is a heap of renovation waste near the entrance and it is blocking half the footpath.,en,solid_waste,human
+C84663,An open patch from unfinished repair work is causing a bottleneck.,en,roads_potholes,human
+C15676,Dirty water is coming out of the drain near the corner and flowing along the road.,en,drainage,human
+C80818,The drain near the bus stop has not been cleaned for a long time.,en,drainage,human
+C37683,मैदानाजवळच्या खांबावरील दिवा लागत नाही.,mr,streetlights,human
+C41740,Thodi baarish mein hi yahan waterlogging ho jaati hai.,hinglish,drainage,human
+C15337,People in the area are burning rubbish in the evening and the smoke enters our homes.,en,solid_waste,human
+C89374,Hamari lane ki naali block hai aur ganda pani road pe aa raha hai.,hinglish,drainage,human
+C49517,A damaged wire near the streetlight pole needs attention.,en,streetlights,human
+C92681,The supply stopped without warning and residents are struggling to manage.,en,water_supply,human
+C38205,Footpath javalchya gatarch zakan tutla aahe.,marathi_roman,drainage,human
+C40110,The small bin near the garden has tipped over and the waste is spread across the pavement.,en,solid_waste,human
+C46199,Shalejavalchya khaddyat paus padla ki pani sachta.,marathi_roman,roads_potholes,human
+C86207,The footpath near the clinic is covered with litter and nobody cleans it.,en,solid_waste,human
+C51439,Even a little rain floods the low section of our street.,en,drainage,human
+C58827,फुटपाथजवळच्या गटाराचं झाकण तुटलं आहे.,mr,drainage,human
+C55820,Some houses on our street receive water while the next row gets none.,en,water_supply,human
+C17679,The water tanker has not reached the neighbourhood despite the shortage.,en,water_supply,human
+C12270,"Bus stop ke paas bahut gandagi hai, safai wala nahi aata.",hinglish,solid_waste,human
+C84699,हमारी बिल्डिंग के बाहर की स्ट्रीट लाइट कई रातों से बंद है।,hi,streetlights,human
+C92714,There is a deep pothole just after the turn and two-wheelers keep swerving around it.,en,roads_potholes,human
+C48916,"दुकान के पीछे कचरे की थैलियां जमा हो रही हैं, कोई उठाने नहीं आता।",hi,solid_waste,human
+C35101,The collection vehicle comes on some days and misses our street on others.,en,solid_waste,human
+C13233,The manhole cover is sitting lower than the road and vehicles hit it hard.,en,roads_potholes,human
+C16354,सकाळपासून नळाला पाणी नाही आणि बंदबाबत काही सूचना नव्हती.,mr,water_supply,human
+C78181,"बस स्टॉप के पास बहुत गंदगी है, कोई सफाई करने नहीं आता।",hi,solid_waste,human
+C43082,आज नळाचं पाणी गढूळ दिसतंय आणि वासही येतोय.,mr,water_supply,human
+C44925,There is a pothole near the school crossing that fills with water whenever it rains.,en,roads_potholes,human
+C39688,"Bus stop javal roj kachra sachto, safai hot nahi.",marathi_roman,solid_waste,human
+C46731,"फुटपाथच्या फरशा तुटल्या आहेत, चालताना अडचण होते.",mr,roads_potholes,human
+C19783,Society ke bahar dustbin full hai aur log road pe kachra daal rahe hain.,hinglish,solid_waste,human
+C59168,आज नल का पानी गंदा दिख रहा है और अजीब गंध है।,hi,water_supply,human
+C21070,"There is no working light near the public toilet, which makes the path difficult to use.",en,streetlights,human
+C15354,पावसाचं पाणी निचरा न झाल्यामुळे दुकानांसमोर बराच वेळ साचून राहतं.,mr,drainage,human
+C15119,"फुटपाथ की टाइलें टूटी हुई हैं, चलना मुश्किल हो रहा है।",hi,roads_potholes,human
+C39197,"बिल्डिंग के बाहर कचरे से बदबू आ रही है, कृपया सफाई करवाएं।",hi,solid_waste,human
+C56636,Kachra gadi aali pan amchya building samorcha kachra tasach rahila.,marathi_roman,solid_waste,human
+

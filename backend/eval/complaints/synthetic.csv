@@ -1,0 +1,176 @@
+id,text,language,department_label,source
+S001,Streatlight near Mulund station east auto stand has stopped working for a week.,en,streetlights,synthetic
+S002,Overflowing garbage skip outside Kurla West vegetable market is blocking pedestrian movement.,en,solid_waste,synthetic
+S003,Heavy water loging on Andheri SV Road subway approach; vehicles are getting stalled in knee-deep stormwater.,en,drainage,synthetic
+S004,Deep crater near Sion Hospital gate is shaking ambulances crossing the junction.,en,roads_potholes,synthetic
+S005,Overhead municipal water line near Vikhroli Parksite is leaking clean water onto the slope.,en,water_supply,synthetic
+S006,"Garbage bags dumped directly inside the open stormwater nala at Dharavi crossroad, choking rainwater flow.",en,drainage,synthetic
+S007,"Whole road stretch under Chembur monorail pillar is pitch black, making the deep poteholes invisible at night.",en,streetlights,synthetic
+S008,Unpaved trench left after optical fibre laying outside Goregaon station east is tripping commuters.,en,roads_potholes,synthetic
+S009,"Municipal sweeper hasn't come to Pestom Sagar road no 4 since Saturday, dry leaves and trash piling up.",en,solid_waste,synthetic
+S010,"Tap water in Parel chawl smells like petrol and looks brownish since yesterday morning.",en,water_supply,synthetic
+S011,"Naali ke andar logon ne kachra daal diya hai aur ab gutter road pe overflow ho raha hai.",hinglish,drainage,synthetic
+S012,"Hamari society ke bahar kuda uthane wala ghanta gadi teen din se nahi aaya, badboo fail gayi.",hinglish,solid_waste,synthetic
+S013,"Station road ke signal ke paas streat light ka khamba hil raha hai aur bulb bhi band hai.",hinglish,streetlights,synthetic
+S014,"Subah paani sirf 15 minute aata hai, itna kam presure ki niche ka drum bhi nahi bharta.",hinglish,water_supply,synthetic
+S015,"Asphalt nikal gaya hai Link Road ke corner pe, auto rickshaw palatne ka darr rehta hai.",hinglish,roads_potholes,synthetic
+S016,"Khambavarcha LED bulb ek mahinyapasun band ahe, sandhyakali ladies na chalayla bhiti watte.",marathi_roman,streetlights,synthetic
+S017,"Galli chya koparyavar kacharyacha dhig lagla ahe ani kutre rastyavar pishvya fadun taktat.",marathi_roman,solid_waste,synthetic
+S018,"Paaus padlyamule nala bharla ahe ani rastyavar kambarbhar pani sachlay.",marathi_roman,drainage,synthetic
+S019,"Tar road kharab jhalay, rastyamadhe mothe khadde ani kach ahet.",marathi_roman,roads_potholes,synthetic
+S020,"Sakali 6 vajta nalala gadhul ani kachrayukta pani yetay, pinyala yogya nahi.",marathi_roman,water_supply,synthetic
+S021,मालाड वेस्ट लिंक रोडवर मॅनहोलचं झाकण सैल झालं आहे आणि दुचाकीस्वारांना अपघाताचा धोका आहे.,mr,roads_potholes,synthetic
+S022,कुर्ला पूर्व नेहरू नगरमध्ये जलवाहिनी फुटल्याने हजारो लिटर स्वच्छ पाणी वाया जात आहे.,mr,water_supply,synthetic
+S023,दादर स्टेशन बाहेर कचऱ्याच्या गाड्या वेळेवर येत नसल्याने फेरीवाल्यांचा कचरा रस्त्यावर साचला आहे.,mr,solid_waste,synthetic
+S024,माहीम कॉजवेवरील पथदिवे पावसाळ्यात शॉर्ट सर्किट होऊन बंद पडले आहेत.,mr,streetlights,synthetic
+S025,घाटकोपर पंतनगर नाल्यात गाळ साचल्यामुळे थोड्या पावसानेही घरांत पाणी शिरते.,mr,drainage,synthetic
+S026,बांद्रा टर्मिनस रोड पर सीवर चैंबर से गंदा पानी लगातार बह रहा है और मच्छर बढ़ रहे हैं।,hi,drainage,synthetic
+S027,बोरीवली स्टेशन के पास रोड का डामर पूरी तरह उखड़ गया है और बजरी बिखरी हुई है।,hi,roads_potholes,synthetic
+S028,अंधेरी ईस्ट एमआईडीसी में कचरा पेटी के पास मेडिकल कचरा और प्लास्टिक बिखरा पड़ा है।,hi,solid_waste,synthetic
+S029,वर्सोवा बीच जाने वाली सड़क की चार स्ट्रीट लाइटें तीन हफ्तों से खराब पड़ी हैं।,hi,streetlights,synthetic
+S030,साकीनाका इलाके में पिछले दो दिनों से पीने के पानी की सप्लाई पूरी तरह बंद है।,hi,water_supply,synthetic
+S031,"Contractor left debris, broken paver blocks and cement mounds on Jogeshwari flyover approach.",en,roads_potholes,synthetic
+S032,Sewage backflow in ground-floor rooms of Kandivali East housing row due to choked main line.,en,drainage,synthetic
+S033,High-mast tower light at Bandra Reclamation garden corner has gone completely dead.,en,streetlights,synthetic
+S034,Stray cattle tearing through uncollected banana leaves and hotel wet waste at Dadar flower gali.,en,solid_waste,synthetic
+S035,Low municipal supply pressure in Byculla since Sunday; overhead tanks remain dry.,en,water_supply,synthetic
+S036,Broken speed humps without white paint markings near Wadala truck terminal cause sudden braking.,en,roads_potholes,synthetic
+S037,"Waterlogging around King's Circle bridge persists for hours after high tide and rain coincide.",en,drainage,synthetic
+S038,"Rotting dead rat and wet kitchen garbge next to BMC dustbin in Colaba market needs urgent clearance.",en,solid_waste,synthetic
+S039,Exposed electrical junction box at base of streetlight pole in Lower Parel sparks during drizzle.,en,streetlights,synthetic
+S040,"Burst valve on main BMC trunk line outside Powai plaza flooding footpath with clean water.",en,water_supply,synthetic
+S041,"Road par itne gadhe ho gaye hain ki barish mein samajh nahi aata drainage kahan hai.",hinglish,roads_potholes,synthetic
+S042,"Building ke piche wale naale ka dhakkan gayab hai, bachchon ke girne ka khatra hai.",hinglish,drainage,synthetic
+S043,"Hotel wale raat ko bacha hua khana aur plastic road ke corner pe phek dete hain.",hinglish,solid_waste,synthetic
+S044,"Garden ke andar aur bahar ke dono LED light poles band pade hain.",hinglish,streetlights,synthetic
+S045,"Nali aur peene ka pipe shayad mix ho gaya hai, tap mein badbu wala kala pani aa raha hai.",hinglish,water_supply,synthetic
+S046,"Gully madhe kachryachi gaadi roj yet nahi, dukanadar baher kachra taktat.",marathi_roman,solid_waste,synthetic
+S047,"Rastyavaril खड्ड्यांमध्ये pani sachlyamule gadya slip hotat ani accident hotay.",marathi_roman,roads_potholes,synthetic
+S048,"Chowkatla light pole ganjala ahe ani diva pan bilkul chalat nahi.",marathi_roman,streetlights,synthetic
+S049,"Main pipeline madhun pani leakage chalu ahe, sagle pani nalyat vahun jatay.",marathi_roman,water_supply,synthetic
+S050,"Chamber madhun ghan pani baher yetoy, rastyavar chalna ashakya jhalay.",marathi_roman,drainage,synthetic
+S051,अंधेरी पश्चिमेकडील जे.पी. रोडवर पेव्हर ब्लॉक बसले आहेत आणि मोठा खड्डा पडला आहे.,mr,roads_potholes,synthetic
+S052,विलेपार्ले मार्केटजवळचा नाला प्लॅस्टिकच्या बाटल्यांनी तुंबला आहे.,mr,drainage,synthetic
+S053,भांडुप स्टेशन परिसरातील कचराकुंडी तुटलेली असल्याने कचरा रस्त्यावर पसरतो.,mr,solid_waste,synthetic
+S054,चेंबूर नाका परिसरात आठ दिवसांपासून पिण्याच्या पाण्याचा दाब अत्यंत कमी आहे.,mr,water_supply,synthetic
+S055,गोरेगाव आरे कॉलनी रस्त्यावरील अनेक दिवे बंद असल्याने रात्री बिबट्याचा व अपघाताचा धोका वाढला आहे.,mr,streetlights,synthetic
+S056,माटुंगा सर्कल के पास सड़क किनारे बड़ा गड्ढा है जिसमें कल एक स्कूटर फिसल गया।,hi,roads_potholes,synthetic
+S057,घाटकोपर वेस्ट में कचरे का ढेर जलाया जा रहा है जिससे पूरे मोहल्ले में धुआं भर गया।,hi,solid_waste,synthetic
+S058,धारावी टी-जंक्शन पर मेन ड्रेन लाइन जाम होने से बदबू और कीचड़ फैल गया है।,hi,drainage,synthetic
+S059,मरीन ड्राइव की पैदल पट्टी पर तीन खंभों के एलईडी बल्व फ्यूज हो गए हैं।,hi,streetlights,synthetic
+S060,बोरिवली ईस्ट में पिछले चार दिन से टैंकर भी नहीं आ रहा और नल सूखे पड़े हैं।,hi,water_supply,synthetic
+S061,Water tanker valve operator skipped lanes 3 and 4 of Mankhurd transit camp despite acute shortage.,en,water_supply,synthetic
+S062,Sunken granite kerbstones and missing road reflection studs along Pedder Road bend.,en,roads_potholes,synthetic
+S063,Hotel kitchen grease choked the curbside storm-water grating near Bandra Pali Hill.,en,drainage,synthetic
+S064,Timer switch on ward streetlighting feeder turns lamps on at 11 PM instead of 6:30 PM.,en,streetlights,synthetic
+S065,Overflowing dry-waste collection shed behind Santacruz railway bazaar smells of rotting produce.,en,solid_waste,synthetic
+S066,"Water pipe burst near road divider, washing away bitumen layer; urgent pipe repair needed first.",en,water_supply,synthetic
+S067,"Blocked culvert under Sion railway bridge creates a stagnant pond every morning.",en,drainage,synthetic
+S068,"Deep ruts cut by heavy construction dumpers outside Wadala concrete plant damaged the carriageway.",en,roads_potholes,synthetic
+S069,"Fish market ice water mixed with plastic bags left unpicked outside Crawford market lane.",en,solid_waste,synthetic
+S070,"Sodium vapour lamp above Matunga pedestrian crossing flickers violently and trips feeder.",en,streetlights,synthetic
+S071,"Barish ka pani ghar ke compound tak aa gaya kyunki street drain 6 mahine se desilt nahi hua.",hinglish,drainage,synthetic
+S072,"Subah subah watr supply pipe ka joint nikal gaya aur poori gali mein saaf pani bhar gaya.",hinglish,water_supply,synthetic
+S073,"Road pe itne bade pothols hain ki school bus ko reverse leke nikalna padta hai.",hinglish,roads_potholes,synthetic
+S074,"Galli mein light nhai hai aur corner pe kachra bhi pada rehta hai, raat ko chalna mushkil hai.",hinglish,streetlights,synthetic
+S075,"Kuda gaadi sirf main road se jati hai, andar ki chawl line ka kachara koi nahi uthata.",hinglish,solid_waste,synthetic
+S076,"Rastyacha side cha footpath pudhun ghasarlay, chalnare lok khaddyat padu shaktat.",marathi_roman,roads_potholes,synthetic
+S077,"Mahanagarpalikeche kacharyache container chori jhalay, ata lok rastyavar kachra fektat.",marathi_roman,solid_waste,synthetic
+S078,"Nalyatun pani pudhe jat nahi, sagli ghan society chya gate javal thambali ahe.",marathi_roman,drainage,synthetic
+S079,"Pani puravthyacha vel badalala aslyas mahiti dya, amhala kalatach nahi pani kadhi yeta.",marathi_roman,water_supply,synthetic
+S080,"Udanpulakhali andhar ahe, ekhi streetlight chalat nahi ani chori che prakar vadhlet.",marathi_roman,streetlights,synthetic
+S081,सायन कोळीवाडा भागात कचरा उचलणारे कर्मचारी तीन दिवसांपासून हजर झाले नाहीत.,mr,solid_waste,synthetic
+S082,परळ टीटी ब्रिजखाली गटाराचे पाणी रस्त्यावर साचल्यामुळे वाहतुकीची मोठी कोंडी होते.,mr,drainage,synthetic
+S083,मुलुंड चेक नाक्याजवळ रस्त्याचे सिमेंट कॉंक्रिट उखडून सळया बाहेर आल्या आहेत.,mr,roads_potholes,synthetic
+S084,जोगेश्वरी गुंफा रोडवरील मुख्य जलवाहिनीला गळती लागल्याने पाण्याचा दाब कमी झाला आहे.,mr,water_supply,synthetic
+S085,वर्सोवा जेटी रोडवरील पथदिवे दिवसा सुरू असतात आणि रात्री बंद होतात.,mr,streetlights,synthetic
+S086,लोअर परेल स्टेशन ब्रिज के नीचे गंदा नाला जाम होकर सड़क पर आ गया है।,hi,drainage,synthetic
+S087,कुर्ला एलबीएस रोड पर खुदाई के बाद गिट्टी ऐसे ही छोड़ दी गई है जिससे टायर पंचर हो रहे हैं।,hi,roads_potholes,synthetic
+S088,मुलुंड वेस्ट मार्केट में सब्जी मंडी के बाद कोई सफाई कर्मचारी झाड़ू लगाने नहीं आता।,hi,solid_waste,synthetic
+S089,भायखला ज़ू के सामने वाली स्ट्रीट लाइट की तारें टूटकर नीचे लटक रही हैं।,hi,streetlights,synthetic
+S090,चेम्बूर के पास नल में कीचड़ जैसा मटमैला पानी आ रहा है जिससे बच्चे बीमार पड़ रहे हैं।,hi,water_supply,synthetic
+S091,Mouldy furniture mattresses and garden trimmings dumped on Vikhroli station east pavement.,en,solid_waste,synthetic
+S092,Storm drain chamber beside Dadar flower market emits unbearable hydrogen sulphide stench.,en,drainage,synthetic
+S093,Crumbling asphalt patches along Mahim causeway north lane throw loose chips at cyclists.,en,roads_potholes,synthetic
+S094,Broken LED arm bracket hanging loose over Santacruz school crossing.,en,streetlights,synthetic
+S095,Salty contaminated supply detected in third-floor taps of Colaba old heritage wing.,en,water_supply,synthetic
+S096,Unauthorized car wash runoff overflowing roadside gutter outside Bandra garage row.,en,drainage,synthetic
+S097,Incomplete MGL gas trench filling left a two-inch dip spanning the whole width of Gokhale Road.,en,roads_potholes,synthetic
+S098,Zero tap pressure between 5 AM and 8 AM window across Sewri East quarters.,en,water_supply,synthetic
+S099,Dark stretch between two working streetlights near Powai Hiranandani bus bay needs repair.,en,streetlights,synthetic
+S100,Segregated compost bin rusted through at bottom leaking leachate onto Sion footpath.,en,solid_waste,synthetic
+S101,"Pothole itna bada hai ki pani bharne ke baad dikhta hi nahi, 2 log kal gir gaye.",hinglish,roads_potholes,synthetic
+S102,"Safai karamchari ne nali ka kaala kachra nikal ke footpath pe rakh diya aur uthaya hi nahi.",hinglish,drainage,synthetic
+S103,"Street light pole ka door khula hai aur live wiring dikh rahi hai park ke bahar.",hinglish,streetlights,synthetic
+S104,"Paani aane ka timing roz alag hai kabhi subah 4 baje to kabhi raat 11 baje aata hai.",hinglish,water_supply,synthetic
+S105,"Public toilet ke piche roz plastic bottles aur thailiyaan feki jati hain koi uthata nahi.",hinglish,solid_waste,synthetic
+S106,"Gharat gadhul ani keedya yukta pani yetoy, municipal tank saaf karava.",marathi_roman,water_supply,synthetic
+S107,"Divasbhar streetlight chalu astat ani ratri 7 nanter band padtat.",marathi_roman,streetlights,synthetic
+S108,"Mothya nalyachi safai n jhalyamule pavsat road var nadi sarkhe pani vahte.",marathi_roman,drainage,synthetic
+S109,"Rastyavarchya speed breaker chi uchi khup vadhli ahe ani tukde padlet.",marathi_roman,roads_potholes,synthetic
+S110,"Bajarachya divshi bhajipala ani kachra rastyavarach padun asto, dushkal sarkhi vas yete.",marathi_roman,solid_waste,synthetic
+S111,कोलाबा कॉजवे येथील फुटपाथवर रात्रीचे दिवे बंद असल्याने वृद्ध नागरिकांना चालणे कठीण होते.,mr,streetlights,synthetic
+S112,बोरिवली प. आय.सी. कॉलनीमध्ये कचरा संकलन केंद्राभोवती प्लास्टिक कचऱ्याचे ढीग आहेत.,mr,solid_waste,synthetic
+S113,माझगाव परिसरात पाइपलाइन दुरुस्तीनंतर ही पाण्याचा पुरवठा सुरळीत झालेला नाही.,mr,water_supply,synthetic
+S114,वरळी सी-फेस लगतच्या सर्विस रोडवर मोठे खड्डे पडले असून वाहनांचे नुकसान होत आहे.,mr,roads_potholes,synthetic
+S115,कुर्ला पश्चिमेला गटाराचे पाणी सांडपाणी वाहिनीतून बाहेर येऊन इमारतीच्या पार्किंगमध्ये शिरले.,mr,drainage,synthetic
+S116,दादर चौपाटी के पास कचरे के डिब्बे टूट गए हैं और सारा कूड़ा रेत और सड़क पर फैल रहा है।,hi,solid_waste,synthetic
+S117,बांद्रा ईस्ट में हाईवे के नीचे सर्विस रोड में गहरे गड्ढे बन गए हैं।,hi,roads_potholes,synthetic
+S118,सांताक्रूज स्टेशन के बाहर नाली साफ करने के बाद कीचड़ सड़क पर ही छोड़ दिया।,hi,drainage,synthetic
+S119,पवई तालाब रोड पर दो किमी तक कोई भी स्ट्रीट लाइट नहीं जल रही है।,hi,streetlights,synthetic
+S120,कलिना कैंपस के पास मुख्य पानी की पाइप फटने से गंदा पानी मिक्स हो रहा है।,hi,water_supply,synthetic
+S121,Road surface washed away beside overflowing storm grate outside Chembur gymkhana; tarmac repair needed.,en,roads_potholes,synthetic
+S122,Continuous trickle from corroded municipal ferrules outside Ghatkopar station north gate.,en,water_supply,synthetic
+S123,Four consecutive LED streetlights dead along Mulund LBS Marg east service lane.,en,streetlights,synthetic
+S124,Bulk debris and thermocol packaging left outside Malad Infinity back road for five days.,en,solid_waste,synthetic
+S125,Silt and plastic bottles blocking roadside drainage inlet opposite Kanjurmarg station.,en,drainage,synthetic
+S126,"Tap me bilkul slow dhar aa rahi hai, 3rd floor tak pani chadh hi nahi sakta bina motor.",hinglish,water_supply,synthetic
+S127,"Flyover ke upar chadhne wale ramp pe road crack hoke tukde bikhar rahe hain.",hinglish,roads_potholes,synthetic
+S128,"Nala band hone se gandi baas aa rahi hai aur machchar bhi bohot badh gaye hain.",hinglish,drainage,synthetic
+S129,"Puri lane ka kachra ek hi chote bin mein bhar ke bahar sadak pe faila hai.",hinglish,solid_waste,synthetic
+S130,"Raat ko mandir ke saamne wali light switch off ho jati hai automatic timer kharab lagta hai.",hinglish,streetlights,synthetic
+S131,"Building samorcha footpath var mothe khadde padlet ani pavsat chikhal hoto.",marathi_roman,roads_potholes,synthetic
+S132,"Dukandar ratri kachra road var taktat, sakali sagle kachara vikhurla asta.",marathi_roman,solid_waste,synthetic
+S133,"Chowkatla ekach light chalu ahe baki sarv pole band ahet.",marathi_roman,streetlights,synthetic
+S134,"Pani nalyatun road var alyamule mandira samor ghan sachaleli ahe.",marathi_roman,drainage,synthetic
+S135,"Nala chi line band kelimule 2 divas pasun pani nahi alay.",marathi_roman,water_supply,synthetic
+S136,विलेपार्ले पूर्व परिसरात पहाटेपासून कमी दाबाने पाणी येत असल्याने नागरिकांची गैरसोय होत आहे.,mr,water_supply,synthetic
+S137,कांदिवली पश्चिम स्टेशन रोडवरील फूटपाथच्या लाद्या निखळल्या आहेत.,mr,roads_potholes,synthetic
+S138,शीव परिसरातील मुख्य नाल्यात प्लास्टिकचा गाळ साचला आहे.,mr,drainage,synthetic
+S139,मुलुंड पूर्व येथे उद्यानाबाहेरील पथदिवा अनेक दिवसांपासून बंद अवस्थेत आहे.,mr,streetlights,synthetic
+S140,भंडूप पश्चिम भागात कचरा उचलणारी गाडी आठवड्यातून फक्त दोनच दिवस येते.,mr,solid_waste,synthetic
+S141,कांदिवली में गली के अंदर तीन दिन से पानी की सप्लाई बंद है कोई अधिकारी फोन नहीं उठा रहा।,hi,water_supply,synthetic
+S142,मलाड मार्केट में खुली नाली से गंदा पानी दुकानों के बाहर जमा हो रहा है।,hi,drainage,synthetic
+S143,जोगेश्वरी फ्लाईओवर के ऊपर तीन खंभों की लाइट बंद होने से अंधेरा रहता है।,hi,streetlights,synthetic
+S144,दादर पश्चिम में फुटपाथ पर कचरे के ढेर लगे हैं और आवारा जानवर इसे फैला रहे हैं।,hi,solid_waste,synthetic
+S145,परेल स्टेशन के पास सड़क किनारे बड़ा गड्ढा दुर्घटना का कारण बन रहा है।,hi,roads_potholes,synthetic
+S146,"Silt removed from storm drain left piled next to roadside bin instead of hauling away.",en,solid_waste,synthetic
+S147,"Low-lying slum lane submerged in ankle-deep gutter backflow near Trombay.",en,drainage,synthetic
+S148,"Asphalt around sunken tram track remnant near Fort has eroded into a sharp wheel trap.",en,roads_potholes,synthetic
+S149,"Streetlamp outside maternity home in Kalbadevi flickers intermittently after 9 PM.",en,streetlights,synthetic
+S150,"Chlorine odor unusually strong and white foam in municipal water tap at Matunga East.",en,water_supply,synthetic
+S151,"Gully ke corner pe bada khadda hai jisme gutter ka pani bhi bhar jata hai.",hinglish,roads_potholes,synthetic
+S152,"Subah 7 baje wala water tanker bina ruke chala gaya, colony ko pani nahi mila.",hinglish,water_supply,synthetic
+S153,"Bus stand ke piche wala dustbin toot gaya hai aur poora kachra zameen pe hai.",hinglish,solid_waste,synthetic
+S154,"Nali ki safai 2 mahine se nahi hui aur ab ghar ke aage ganda pani rukta hai.",hinglish,drainage,synthetic
+S155,"Station ke bahar rikshaw stand wali high mast light puri tarah band ho gayi.",hinglish,streetlights,synthetic
+S156,"Khadda bujhvun dya, gaadi chya chakkala jhatka basato ani tyre futto.",marathi_roman,roads_potholes,synthetic
+S157,"Kachara kundi baher sagli kade sukhlela kachra ani plastic padla ahe.",marathi_roman,solid_waste,synthetic
+S158,"Main gate samorcha streetlight pole warya mule jhukla ahe ani light lagat nahi.",marathi_roman,streetlights,synthetic
+S159,"Tapalavaril ghatar chalu nahi, sarv saandpani rastyaavar vahate.",marathi_roman,drainage,synthetic
+S160,"Building madhe varil majlyavar pani chadat nahi, pressure khup kami jhalay.",marathi_roman,water_supply,synthetic
+S161,दहिसर चेक नाका रस्त्यावर खड्ड्यांमुळे वाहतूक मंदावली आहे.,mr,roads_potholes,synthetic
+S162,अंधेरी वर्सोवा लिंक रोडवर सांडपाणी वाहिनीचे झाकण तुटले आहे.,mr,drainage,synthetic
+S163,वरळी नाका परिसरातील कचरा दोन दिवस झाले तरी उचलला गेला नाही.,mr,solid_waste,synthetic
+S164,सांताक्रूझ पूर्व कॉलनीत रात्री दिवे नसल्याने अंधार पसरतो.,mr,streetlights,synthetic
+S165,मालाड पूर्व भागात पिण्याच्या पाण्याला दुर्गंधी येत आहे.,mr,water_supply,synthetic
+S166,डोंगरी इलाके में सड़क के बीचोंबीच बना गड्ढा बहुत गहरा हो गया है।,hi,roads_potholes,synthetic
+S167,मस्जिद बंदर के पास मुख्य गटर का ढक्कन धंस गया है और बदबू आ रही है।,hi,drainage,synthetic
+S168,ताड़देव सर्कल के पास रात में दो स्ट्रीट लाइटें बिल्कुल नहीं जलतीं।,hi,streetlights,synthetic
+S169,घाटकोपर बाजार से सब्जी और फलों का सड़ा हुआ कचरा रोज़ नहीं उठता।,hi,solid_waste,synthetic
+S170,वांद्रे पश्चिम में नल से बहुत कम मात्रा में और मटमैला पानी आ रहा है।,hi,water_supply,synthetic
+S171,"Broken slab over roadside drain along Mahim station road threatens both walkers and drainage flow.",en,drainage,synthetic
+S172,"Streetlamp wire snapped during tree trimming at Shivaji Park, leaving half the crescent unlit.",en,streetlights,synthetic
+S173,"Main water supply line near Kurla bridge shows heavy seepage soaking the compound wall.",en,water_supply,synthetic
+S174,"Cracked concrete joints along Eastern Express Highway service road in Bhandup.",en,roads_potholes,synthetic
+S175,"Evening vegetable hawker waste dumped beside temple steps in Worli Gaothan every night.",en,solid_waste,synthetic

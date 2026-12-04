@@ -1,0 +1,39 @@
+{
+  "C17519": "d_footpath_cover_broken", "C80100": "d_footpath_cover_broken", "C36150": "d_footpath_cover_broken", "C38205": "d_footpath_cover_broken", "C58827": "d_footpath_cover_broken",
+  "C51439": "d_little_rain_waterlog", "C55892": "d_little_rain_waterlog", "C71806": "d_little_rain_waterlog", "C41740": "d_little_rain_waterlog", "C26897": "d_little_rain_waterlog", "C58709": "d_little_rain_waterlog",
+  "C15676": "d_lane_blocked_dirty_water", "C53919": "d_lane_blocked_dirty_water", "C84796": "d_lane_blocked_dirty_water", "C76838": "d_lane_blocked_dirty_water", "C89374": "d_lane_blocked_dirty_water", "C93755": "d_lane_blocked_dirty_water", "C13135": "d_lane_blocked_dirty_water",
+  "C87245": "d_building_drain_smell", "C37378": "d_building_drain_smell", "C88575": "d_building_drain_smell", "C45541": "d_building_drain_smell",
+  "C18957": "d_shop_school_pooled", "C27431": "d_shop_school_pooled", "C15354": "d_shop_school_pooled",
+  "C21041": "d_en_entrance_storm", "C56154": "d_en_market_silt", "C62997": "d_en_hall_line", "C63003": "d_en_choked_plastic", "C77391": "d_en_wastewater_overflow", "C80818": "d_en_busstop_uncleaned", "C96167": "d_en_manhole_overflow", "C97582": "d_en_building_clogged",
+
+  "C98734": "r_footpath_tiles_broken", "C71587": "r_footpath_tiles_broken", "C15119": "r_footpath_tiles_broken", "C10236": "r_footpath_tiles_broken", "C70864": "r_footpath_tiles_broken", "C46731": "r_footpath_tiles_broken",
+  "C84644": "r_digging_uneven", "C84663": "r_digging_uneven", "C15867": "r_digging_uneven",
+  "C59893": "r_building_front_broken", "C36061": "r_building_front_broken", "C29726": "r_building_front_broken", "C79720": "r_building_front_broken", "C18523": "r_building_front_broken",
+  "C44925": "r_school_pothole_rain", "C73358": "r_school_pothole_rain", "C18811": "r_school_pothole_rain", "C46199": "r_school_pothole_rain", "C85994": "r_school_pothole_rain",
+  "C92714": "r_turn_pothole_bikers", "C81672": "r_turn_pothole_bikers", "C50046": "r_turn_pothole_bikers", "C71164": "r_turn_pothole_bikers", "C15571": "r_turn_pothole_bikers",
+  "C29631": "r_signal_uneven_jolt", "C56295": "r_signal_uneven_jolt", "C63620": "r_signal_uneven_jolt", "C20888": "r_signal_uneven_jolt",
+  "C33453": "r_rain_soil_washed_edge", "C61465": "r_rain_soil_washed_edge", "C16959": "r_rain_soil_washed_edge",
+  "C13233": "r_en_manhole_low", "C43509": "r_en_market_cracks", "C65370": "r_en_depot_worn", "C78382": "r_en_railway_uneven", "C84183": "r_en_speedbreaker", "C85249": "r_en_clinic_wheelchair", "C97110": "r_en_loose_gravel",
+
+  "C14348": "w_truck_came_left_building", "C23676": "w_truck_came_left_building", "C56636": "w_truck_came_left_building", "C71722": "w_truck_came_left_building",
+  "C11790": "w_lane_skipped_not_picked", "C35101": "w_lane_skipped_not_picked", "C17873": "w_lane_skipped_not_picked", "C49412": "w_lane_skipped_not_picked", "C86112": "w_lane_skipped_not_picked", "C43914": "w_lane_skipped_not_picked", "C73448": "w_lane_skipped_not_picked",
+  "C71055": "w_bin_full_road", "C26130": "w_bin_full_road", "C19783": "w_bin_full_road", "C16941": "w_bin_full_road", "C68900": "w_bin_full_road",
+  "C39197": "w_building_gate_smell_pickup", "C21304": "w_building_gate_smell_pickup", "C43832": "w_building_gate_smell_pickup",
+  "C78617": "w_tea_shop_bags", "C48916": "w_tea_shop_bags", "C44264": "w_tea_shop_bags", "C53264": "w_tea_shop_bags", "C92546": "w_tea_shop_bags",
+  "C91305": "w_bus_stop_dirty", "C78181": "w_bus_stop_dirty", "C12270": "w_bus_stop_dirty", "C39688": "w_bus_stop_dirty", "C60090": "w_bus_stop_dirty",
+  "C21915": "w_emptied_left_scattered", "C74989": "w_emptied_left_scattered",
+  "C13612": "w_en_corner_plot", "C15337": "w_en_burning", "C25165": "w_en_shopkeepers", "C30905": "w_en_society_overflow", "C40110": "w_en_garden_tipped", "C51767": "w_en_stray_dogs", "C54860": "w_en_school_gate", "C61115": "w_en_renovation_heap", "C65866": "w_en_plastic_food", "C82071": "w_en_toilet_waste", "C86207": "w_en_clinic_litter",
+
+  "C56970": "s_bus_stop_dark", "C15474": "s_bus_stop_dark", "C57937": "s_bus_stop_dark", "C20864": "s_bus_stop_dark",
+  "C13620": "s_junction_flicker", "C60599": "s_junction_flicker", "C48343": "s_junction_flicker", "C15077": "s_junction_flicker", "C96956": "s_junction_flicker",
+  "C51783": "s_building_nights_off", "C84699": "s_building_nights_off", "C33347": "s_building_nights_off", "C53184": "s_building_nights_off",
+  "C91308": "s_playground_pole", "C49884": "s_playground_pole", "C90115": "s_playground_pole", "C37683": "s_playground_pole",
+  "C21070": "s_en_public_toilet", "C49517": "s_en_wire", "C70310": "s_en_broken_footpath_dark",
+
+  "C70530": "p_unpredictable_time", "C24449": "p_unpredictable_time", "C69258": "p_unpredictable_time", "C43960": "p_unpredictable_time", "C19881": "p_unpredictable_time",
+  "C54762": "p_low_pressure_tank", "C58109": "p_low_pressure_tank", "C25632": "p_low_pressure_tank", "C41230": "p_low_pressure_tank", "C95837": "p_low_pressure_tank", "C97980": "p_low_pressure_tank",
+  "C59168": "p_muddy_smell_water", "C57167": "p_muddy_smell_water", "C47586": "p_muddy_smell_water", "C43082": "p_muddy_smell_water",
+  "C92681": "p_morning_no_water_notice", "C88695": "p_morning_no_water_notice", "C17591": "p_morning_no_water_notice", "C32374": "p_morning_no_water_notice", "C16354": "p_morning_no_water_notice",
+  "C43646": "p_pipe_leak_waste", "C47918": "p_pipe_leak_waste",
+  "C14300": "p_en_lower_floors", "C17679": "p_en_tanker", "C21154": "p_en_public_tap", "C26582": "p_en_pipeline_unfinished", "C55820": "p_en_next_row_none"
+}
