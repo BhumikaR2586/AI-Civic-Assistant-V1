@@ -160,12 +160,13 @@ export const api = {
   analyze: (b: T.AnalyzeRequest) => post<T.AnalyzeResponse>("/api/v1/complaints/analyze", b),
   draft: (b: T.DraftRequest) => post<T.DraftResponse>("/api/v1/complaints/draft", b),
   submitComplaint: (b: T.ComplaintCreateRequest) => post<T.ComplaintOut>("/api/v1/complaints", b),
-  nearbyComplaints: (params: { lat: number; lng: number; topic_id?: string; radius_m?: number }) =>
+  nearbyComplaints: (params: { lat: number; lng: number; topic_id?: string; q?: string; radius_m?: number }) =>
     request<T.NearbyComplaintsResponse>(
       `/api/v1/complaints/nearby${qs({
         lat: String(params.lat),
         lng: String(params.lng),
         topic_id: params.topic_id,
+        q: params.q,
         radius_m: params.radius_m ? String(params.radius_m) : undefined,
       })}`,
     ),

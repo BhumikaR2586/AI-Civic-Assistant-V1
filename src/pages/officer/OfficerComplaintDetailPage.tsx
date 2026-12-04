@@ -7,6 +7,7 @@ import type {
   ComplaintOut,
   ComplaintPriority,
   ComplaintStatus,
+  NearbyComplaintOut,
   OfficerSummaryOut,
 } from "@/api/types";
 import { PRIORITY_BADGE, STATUS_COLORS, makePinIcon } from "@/components/map/mapIcons";
@@ -20,6 +21,7 @@ export function OfficerComplaintDetailPage() {
 
   const [complaint, setComplaint] = useState<ComplaintOut | null>(null);
   const [officers, setOfficers] = useState<OfficerSummaryOut[]>([]);
+  const [related, setRelated] = useState<NearbyComplaintOut[]>([]);
   const [status, setStatus] = useState<ComplaintStatus>("submitted");
   const [priority, setPriority] = useState<ComplaintPriority>("medium");
   const [assigneeId, setAssigneeId] = useState<string>("");
@@ -49,6 +51,19 @@ export function OfficerComplaintDetailPage() {
         setStatus(c.status);
         setPriority(c.priority);
         setAssigneeId(c.assigned_officer_id ? String(c.assigned_officer_id) : "");
+        if (c.latitude !== null && c.longitude !== null) {
+          api
+            .nearbyComplaints({
+              lat: c.latitude,
+              lng: c.longitude,
+              q: c.description,
+              radius_m: 250,
+            })
+            .then((res) => setRelated(res.complaints.filter((item) => item.id !== c.id)))
+            .catch(() => setRelated([]));
+        } else {
+          setRelated([]);
+        }
         return api.officerList(c.department_id);
       })
       .then(setOfficers)
@@ -201,6 +216,47 @@ export function OfficerComplaintDetailPage() {
               ))}
             </ol>
           </Card>
+
+          {related.length > 0 && (
+            <Card className="space-y-3 border-amber-200 bg-amber-50/40">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-slate-900">
+                  Possible Related Complaints ({related.length})
+                </h2>
+                <span className="text-xs text-slate-500">Within 250m</span>
+              </div>
+              <ul className="space-y-2">
+                {related.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white p-2.5 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-semibold text-primary-800">
+                          {item.reference_no}
+                        </span>
+                        <span className="text-slate-500">{item.distance_m}m away</span>
+                        {typeof item.similarity_score === "number" && (
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
+                            {Math.round(item.similarity_score * 100)}% similarity
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-medium text-slate-900">{item.title}</p>
+                      <p className="text-slate-600">{item.department_name}</p>
+                    </div>
+                    <Link
+                      to={`/officer/complaints/${item.id}`}
+                      className="font-semibold text-primary-700 hover:underline"
+                    >
+                      Inspect →
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </div>
 
         <div className="lg:col-span-5">

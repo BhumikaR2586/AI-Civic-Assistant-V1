@@ -1,0 +1,6 @@
+method,precision,recall,f1,pr_auc,threshold
+rule_same_topic_250m,0.6418,0.86,0.735,,dist<=250 & topic_match
+distance_only_logreg,0.6957,0.96,0.8067,0.5261,0.3969
+tfidf_cosine_only,0.6429,0.72,0.6792,0.5521,0.4968
+combined_logreg,0.7593,0.82,0.7885,0.7878,0.4808
+combined_rf,0.8475,1.0,0.9174,0.9505,0.3462

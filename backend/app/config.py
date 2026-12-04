@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     complaint_classifier_model: Path = BASE_DIR / "models" / "complaint_classifier.joblib"
     complaint_classifier_meta: Path = BASE_DIR / "models" / "complaint_classifier_meta.json"
     complaint_classifier_threshold: float = 0.45
+    duplicate_detector_model: Path = BASE_DIR / "models" / "duplicate_detector.joblib"
+    duplicate_detector_meta: Path = BASE_DIR / "models" / "duplicate_detector_meta.json"
     # While true, unverified catalog entries are shown (clearly labelled).
     # Set ALLOW_UNVERIFIED_DATA=false once your sources are verified.
     allow_unverified_data: bool = True

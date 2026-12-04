@@ -1,0 +1,29 @@
+{
+  "model_version": "1.0.0",
+  "method": "combined_rf",
+  "use_log_distance": false,
+  "features": [
+    "distance_m",
+    "tfidf_cosine",
+    "topic_match"
+  ],
+  "decision_threshold": 0.3462,
+  "logreg_standardized_weights": {
+    "log1p_distance_m": -1.4854,
+    "tfidf_cosine": 0.6136,
+    "topic_match": 0.8746
+  },
+  "logreg_raw_scale_weights": {
+    "log1p_distance_m": -0.921153,
+    "tfidf_cosine": 3.451328,
+    "topic_match": 1.993883
+  },
+  "logreg_standardized_intercept": -0.1392,
+  "rf_feature_importances": {
+    "distance_m": 0.5818,
+    "tfidf_cosine": 0.3186,
+    "topic_match": 0.0996
+  },
+  "dataset_pairs": 100,
+  "dataset_status": "DRAFT"
+}

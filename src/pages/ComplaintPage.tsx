@@ -258,16 +258,20 @@ export function ComplaintPage() {
       setNearby([]);
       return;
     }
-    api
-      .nearbyComplaints({
-        lat: latitude,
-        lng: longitude,
-        topic_id: categoryId || undefined,
-        radius_m: 250,
-      })
-      .then((r) => setNearby(r.complaints))
-      .catch(() => setNearby([]));
-  }, [latitude, longitude, categoryId]);
+    const timer = setTimeout(() => {
+      api
+        .nearbyComplaints({
+          lat: latitude,
+          lng: longitude,
+          topic_id: categoryId || undefined,
+          q: description.trim() || undefined,
+          radius_m: 250,
+        })
+        .then((r) => setNearby(r.complaints))
+        .catch(() => setNearby([]));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [latitude, longitude, categoryId, description]);
 
   function rememberRef(refNo: string) {
     setRecentRefs((prev) => {
@@ -750,7 +754,7 @@ export function ComplaintPage() {
               <div className="space-y-2.5 rounded-xl border border-amber-300 bg-amber-50/70 p-3.5">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-                    Similar open complaints within 250m ({nearby.length})
+                    Possible related complaints within 250m ({nearby.length})
                   </p>
                   <p className="text-xs text-amber-900/90">
                     To avoid duplicate reports, you can support (+1) an existing issue below to help boost its priority.
@@ -774,6 +778,17 @@ export function ComplaintPage() {
                               {st.label}
                             </span>
                             <span className="text-slate-500">{item.distance_m}m away</span>
+                            {typeof item.similarity_score === "number" && (
+                              <span
+                                className={`rounded px-1.5 py-0.5 font-medium ${
+                                  item.similarity_score >= 0.35
+                                    ? "bg-amber-100 text-amber-900 ring-1 ring-amber-300"
+                                    : "bg-slate-100 text-slate-700"
+                                }`}
+                              >
+                                {Math.round(item.similarity_score * 100)}% match
+                              </span>
+                            )}
                           </div>
                           <p className="font-medium text-slate-900">{item.title}</p>
                           <p className="text-slate-600">{item.location_text}</p>

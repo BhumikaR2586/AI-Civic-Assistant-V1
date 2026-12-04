@@ -192,6 +192,7 @@ export interface NearbyComplaintOut {
   priority: ComplaintPriority;
   upvotes: number;
   distance_m: number;
+  similarity_score?: number | null;
   created_at: string;
 }
 

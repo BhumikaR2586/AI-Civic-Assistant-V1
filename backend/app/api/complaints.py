@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.db.base import get_db
 from app.db.models import Department
+from app.domain.matching import best_topic
 from app.errors import AppError
 from app.schemas.complaints import (
     AnalyzeRequest,
@@ -35,15 +36,48 @@ def list_departments(db: Session = Depends(get_db)) -> list[DepartmentOut]:
 
 @router.get("/nearby", response_model=NearbyComplaintsResponse)
 def nearby_complaints(
+    request: Request,
     lat: float = Query(..., ge=-90.0, le=90.0),
     lng: float = Query(..., ge=-180.0, le=180.0),
     topic_id: str | None = None,
+    q: str | None = Query(default=None, max_length=500),
     radius_m: float = Query(default=200.0, ge=25.0, le=2000.0),
     db: Session = Depends(get_db),
 ) -> NearbyComplaintsResponse:
     matches = find_nearby_open_complaints(
         db, latitude=lat, longitude=lng, radius_m=radius_m, topic_id=topic_id
     )
+    dup_detector = getattr(request.app.state, "duplicate_detector", None)
+    trained_clf = getattr(request.app.state, "trained_classifier", None)
+    q_text = (q or "").strip()
+
+    query_topic = topic_id
+    if not query_topic and q_text:
+        if trained_clf is not None and trained_clf.is_available:
+            pred = trained_clf.predict(q_text)
+            if pred is not None and pred.confidence >= trained_clf.confidence_threshold:
+                query_topic = pred.category_id
+        if not query_topic:
+            tp, _ = best_topic(request.app.state.topics.all(), q_text, complaint_only=True)
+            if tp is not None:
+                query_topic = tp.id
+
+    scored: list[tuple] = []
+    for c, dist in matches:
+        sim: float | None = None
+        if q_text and dup_detector is not None and dup_detector.is_available:
+            sim = dup_detector.score_pair(
+                q_text,
+                query_topic,
+                f"{c.title} {c.description}",
+                c.topic_id,
+                float(dist),
+            )
+        scored.append((c, dist, sim))
+
+    if q_text and any(s is not None for _, _, s in scored):
+        scored.sort(key=lambda item: (-(item[2] if item[2] is not None else -1.0), item[1]))
+
     return NearbyComplaintsResponse(
         complaints=[
             NearbyComplaintOut(
@@ -57,9 +91,10 @@ def nearby_complaints(
                 priority=c.priority,  # type: ignore[arg-type]
                 upvotes=c.upvotes,
                 distance_m=dist,
+                similarity_score=sim,
                 created_at=c.created_at,
             )
-            for c, dist in matches
+            for c, dist, sim in scored
         ]
     )
 

@@ -18,6 +18,7 @@ from app.errors import register_error_handlers
 from app.logging_config import configure_logging
 from app.rag.retriever import HybridRetriever
 from app.services.complaint_classifier import TrainedComplaintClassifier
+from app.services.duplicate_detector import TrainedDuplicateDetector
 from app.services.gemini_ask import GeminiAskService
 from app.services.gemini_complaints import GeminiComplaintAnalyzer
 from app.services.rule_based import RuleBasedAskService, RuleBasedComplaintService
@@ -92,6 +93,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         default_threshold=settings.complaint_classifier_threshold,
     )
     app.state.trained_classifier = trained_classifier
+    app.state.duplicate_detector = TrainedDuplicateDetector(
+        settings.duplicate_detector_model,
+        settings.duplicate_detector_meta,
+    )
     app.state.complaint_service = GeminiComplaintAnalyzer(
         settings.gemini_api_key,
         settings.gemini_model,

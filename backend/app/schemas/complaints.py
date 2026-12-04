@@ -177,6 +177,7 @@ class NearbyComplaintOut(BaseModel):
     priority: ComplaintPriority
     upvotes: int
     distance_m: int
+    similarity_score: float | None = None
     created_at: datetime
 
 
