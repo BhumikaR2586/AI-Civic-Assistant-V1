@@ -218,6 +218,12 @@ export function ComplaintPage() {
   const [citizenContact, setCitizenContact] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [showCategory, setShowCategory] = useState(false);
+  const [analysisInfo, setAnalysisInfo] = useState<{
+    categoryName: string | null;
+    confidence: number;
+    source?: string | null;
+    terms: string[];
+  } | null>(null);
   const [topics, setTopics] = useState<Topic[]>([]);
 
   const [loading, setLoading] = useState(false);
@@ -332,6 +338,16 @@ export function ComplaintPage() {
     );
     const cat = categoryId || a.category_id;
     setShowCategory(!a.category_id);
+    if (a.category_name || (a.explanation_terms && a.explanation_terms.length > 0)) {
+      setAnalysisInfo({
+        categoryName: a.category_name,
+        confidence: a.confidence,
+        source: a.classification_source,
+        terms: a.explanation_terms ?? [],
+      });
+    } else {
+      setAnalysisInfo(null);
+    }
 
     const resolvedLocation = (location.trim() || a.extracted.location || "").trim();
     if (!cat || !resolvedLocation || questions.length > 0) {
@@ -421,6 +437,7 @@ export function ComplaintPage() {
     setError(null);
     setCategoryId("");
     setShowCategory(false);
+    setAnalysisInfo(null);
     setLatitude(null);
     setLongitude(null);
     setLocation("");
@@ -586,6 +603,13 @@ export function ComplaintPage() {
             {submitted.ward ? ` · Ward ${submitted.ward}` : ""}. Save your reference number to check status updates.
           </p>
 
+          {analysisInfo && analysisInfo.terms.length > 0 && (
+            <p className="text-xs text-slate-600">
+              <span className="font-medium text-slate-700">Why this category:</span>{" "}
+              {analysisInfo.terms.join(", ")} ({Math.round(analysisInfo.confidence * 100)}% confidence)
+            </p>
+          )}
+
           <div className="flex flex-wrap gap-3">
             <Link
               to={`/complaints/${submitted.reference_no}`}
@@ -643,6 +667,23 @@ export function ComplaintPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+            )}
+
+            {analysisInfo && analysisInfo.terms.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
+                <span className="font-medium text-slate-700">Why this category:</span>
+                <span>{analysisInfo.categoryName}</span>
+                <span>({Math.round(analysisInfo.confidence * 100)}%)</span>
+                <span>·</span>
+                {analysisInfo.terms.map((term) => (
+                  <span
+                    key={term}
+                    className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-slate-700 ring-1 ring-slate-200"
+                  >
+                    {term}
+                  </span>
+                ))}
               </div>
             )}
           </section>
@@ -840,6 +881,12 @@ export function ComplaintPage() {
       {mode === "raise" && result && !submitted && (
         <Card className="space-y-4" aria-live="polite">
           <h2 className="text-lg font-semibold text-slate-900">{L.draftHeading}</h2>
+          {analysisInfo && analysisInfo.terms.length > 0 && (
+            <p className="text-xs text-slate-600">
+              <span className="font-medium text-slate-700">Why this category:</span>{" "}
+              {analysisInfo.terms.join(", ")} ({Math.round(analysisInfo.confidence * 100)}%)
+            </p>
+          )}
 
           <div>
             <label htmlFor="dt" className="block text-sm font-medium text-slate-800">

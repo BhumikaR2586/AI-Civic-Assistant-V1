@@ -17,6 +17,7 @@ from app.domain.topics import load_topics
 from app.errors import register_error_handlers
 from app.logging_config import configure_logging
 from app.rag.retriever import HybridRetriever
+from app.services.complaint_classifier import TrainedComplaintClassifier
 from app.services.gemini_ask import GeminiAskService
 from app.services.gemini_complaints import GeminiComplaintAnalyzer
 from app.services.rule_based import RuleBasedAskService, RuleBasedComplaintService
@@ -85,8 +86,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     rule_complaints = RuleBasedComplaintService(
         registry, channels, settings.allow_unverified_data
     )
+    trained_classifier = TrainedComplaintClassifier(
+        settings.complaint_classifier_model,
+        settings.complaint_classifier_meta,
+        default_threshold=settings.complaint_classifier_threshold,
+    )
+    app.state.trained_classifier = trained_classifier
     app.state.complaint_service = GeminiComplaintAnalyzer(
-        settings.gemini_api_key, settings.gemini_model, registry, rule_complaints
+        settings.gemini_api_key,
+        settings.gemini_model,
+        registry,
+        rule_complaints,
+        trained_classifier=trained_classifier,
+        confidence_threshold=settings.complaint_classifier_threshold,
     )
 
     @app.middleware("http")

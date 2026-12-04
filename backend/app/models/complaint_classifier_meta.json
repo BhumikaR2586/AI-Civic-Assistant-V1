@@ -1,0 +1,19 @@
+{
+  "model_version": "1.0.0",
+  "selected_method": "linearsvc_norm",
+  "uses_normalizer": true,
+  "classes": [
+    "drainage",
+    "roads_potholes",
+    "solid_waste",
+    "streetlights",
+    "water_supply"
+  ],
+  "cv_macro_f1_mean": 0.75,
+  "recommended_confidence_threshold": 0.45,
+  "train_rows": 282,
+  "human_train_rows": 107,
+  "synthetic_train_rows": 175,
+  "held_out_human_test_rows": 53,
+  "split_method": "StratifiedGroupKFold(n_splits=3, random_state=42) on human_groups.json"
+}

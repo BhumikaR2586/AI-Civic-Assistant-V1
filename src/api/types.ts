@@ -57,6 +57,8 @@ export interface AnalyzeRequest { description: string; location?: string; langua
 export interface FollowUpQuestion { field: "description" | "location"; question: string }
 export interface AnalyzeResponse {
   category_id: string | null; category_name: string | null; confidence: number;
+  classification_source?: "trained_model" | "gemini" | "rule_based" | null;
+  explanation_terms?: string[];
   extracted: {
     description: string;
     location: string | null;

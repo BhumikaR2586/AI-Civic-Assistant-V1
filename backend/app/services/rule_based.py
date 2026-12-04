@@ -245,10 +245,17 @@ class RuleBasedComplaintService:
             missing.append("location")
             questions.append(FollowUpQuestion(field="location", question=t(lang, "q_location")))
 
+        matched_terms: list[str] = []
+        if topic is not None:
+            low_desc = req.description.lower()
+            matched_terms = [kw for kw in topic.keywords if kw.lower() in low_desc][:4]
+
         return AnalyzeResponse(
             category_id=topic.id if topic else None,
             category_name=topic.display_name(lang) if topic else None,
             confidence=min(0.4 + 0.15 * hits, 0.9) if topic else 0.0,
+            classification_source="rule_based" if topic else None,
+            explanation_terms=matched_terms,
             extracted=ExtractedFields(description=req.description, location=location),
             missing_fields=missing,
             follow_up_questions=questions,

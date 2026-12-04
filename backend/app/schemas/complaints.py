@@ -31,6 +31,8 @@ class AnalyzeResponse(BaseModel):
     category_id: str | None
     category_name: str | None
     confidence: float
+    classification_source: Literal["trained_model", "gemini", "rule_based"] | None = None
+    explanation_terms: list[str] = Field(default_factory=list)
     extracted: ExtractedFields
     missing_fields: list[str]
     follow_up_questions: list[FollowUpQuestion]
