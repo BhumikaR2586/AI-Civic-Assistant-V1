@@ -264,7 +264,7 @@ def _write_charts(
     # 2. Per-language F1 heatmap / grouped bar for top offline methods
     lang_cols = ["en_f1", "hi_f1", "mr_f1", "hinglish_f1", "marathi_roman_f1"]
     fig, ax = plt.subplots(figsize=(9, 4.8))
-    selected = [r for r in summary_rows if r["method"] in ("rule_based", "logreg_norm", "linearsvc_norm", "complement_nb_norm", "gemini_analyzer")]
+    selected = [r for r in summary_rows if r["method"] in ("rule_based", "logreg_norm", "linearsvc_norm", "complement_nb_norm", "gemini_analyzer", "embedding_logreg")]
     lx = np.arange(len(lang_cols))
     width = 0.8 / max(1, len(selected))
     for i, r in enumerate(selected):
@@ -281,7 +281,7 @@ def _write_charts(
     plt.close(fig)
 
     # 3. Confusion matrices grid
-    cm_names = list(cms.keys())[:4]
+    cm_names = list(cms.keys())[:6]
     if cm_names:
         cols = min(2, len(cm_names))
         rows_n = (len(cm_names) + cols - 1) // cols
@@ -364,6 +364,8 @@ async def main() -> None:
 
     trained_candidates: list[tuple[str, float, Pipeline, bool]] = []
     norm_ablation_lines: list[str] = []
+    test_preds_by_method: dict[str, list[str]] = {}
+    test_confs_by_method: dict[str, list[float]] = {}
 
     for exp_name, kind, use_norm, df_tr, note in experiments:
         cv = _cv_scores(df_tr, kind, use_normalizer=use_norm)
@@ -372,6 +374,8 @@ async def main() -> None:
         preds = pipe.predict(h_test["text"].to_numpy()).tolist()
         proba_mat = pipe.predict_proba(h_test["text"].to_numpy())
         confs = proba_mat.max(axis=1).tolist()
+        test_preds_by_method[exp_name] = preds
+        test_confs_by_method[exp_name] = confs
 
         row, cls_m, _, cm = _evaluate_predictions(
             exp_name, h_test, preds, confs, train_note=note, cv_metrics=cv
@@ -520,6 +524,124 @@ async def main() -> None:
     for lbl in LABELS:
         c = per_class_all[best_name][lbl]
         md_lines.append(f"| `{lbl}` | {c['precision']:.4f} | {c['recall']:.4f} | {c['f1']:.4f} | {c['support']} |")
+
+    # Confusion Matrix & Misclassified Drainage Analysis for saved CV model
+    best_preds = test_preds_by_method[best_name]
+    best_confs = test_confs_by_method[best_name]
+    y_true = h_test["department_label"].tolist()
+    cm_best = cms[best_name]
+
+    md_lines.extend([
+        "",
+        f"## Confusion Matrix (`{best_name}` on Held-Out Test, n=53)",
+        "",
+        "| True \\ Predicted | drainage | roads_potholes | solid_waste | streetlights | water_supply |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for r_idx, lbl in enumerate(LABELS):
+        vals = " | ".join(str(int(cm_best[r_idx, c_idx])) for c_idx in range(len(LABELS)))
+        md_lines.append(f"| `{lbl}` | {vals} |")
+
+    drain_misses = []
+    for i, row in h_test.iterrows():
+        if row["department_label"] == "drainage" and best_preds[i] != "drainage":
+            drain_misses.append((row["id"], row["language"], row["text"], best_preds[i], round(best_confs[i], 3)))
+
+    md_lines.extend([
+        "",
+        f"## Misclassified `drainage` Test Complaints (`{best_name}`: {len(drain_misses)} missed of {sum(1 for x in y_true if x == 'drainage')})",
+        "",
+        "| ID | Lang | Text | Predicted | Confidence |",
+        "| :--- | :--- | :--- | :--- | ---: |",
+    ])
+    for cid, clang, ctxt, cpred, cconf in drain_misses:
+        clean_t = str(ctxt).replace("|", "/")
+        md_lines.append(f"| {cid} | {clang} | {clean_t} | `{cpred}` | {cconf:.3f} |")
+
+    # Cascade Evaluation: rules alone vs trained model alone vs cascade (rules first, model only when rules return None)
+    cascade_preds = [
+        rp if rp != "unclassified" else mp
+        for rp, mp in zip(rule_preds, best_preds)
+    ]
+
+    def _coverage_stats(label: str, plist: list[str]) -> dict[str, Any]:
+        answered_idx = [i for i, p in enumerate(plist) if p != "unclassified"]
+        cov = len(answered_idx) / max(1, len(y_true))
+        ans_acc = (
+            sum(1 for i in answered_idx if plist[i] == y_true[i]) / len(answered_idx)
+            if answered_idx
+            else 0.0
+        )
+        overall_acc = sum(1 for i in range(len(y_true)) if plist[i] == y_true[i]) / max(1, len(y_true))
+        mf1 = float(f1_score(y_true, plist, labels=LABELS, average="macro", zero_division=0))
+        return {
+            "strategy": label,
+            "answered": len(answered_idx),
+            "total": len(y_true),
+            "coverage": round(cov, 4),
+            "accuracy_on_answered": round(ans_acc, 4),
+            "overall_accuracy": round(overall_acc, 4),
+            "overall_macro_f1": round(mf1, 4),
+        }
+
+    cascade_rows = [
+        _coverage_stats("rules_only", rule_preds),
+        _coverage_stats(f"model_only ({best_name})", best_preds),
+        _coverage_stats(f"cascade_rules_then_{best_name}", cascade_preds),
+    ]
+    pd.DataFrame(cascade_rows).to_csv(EVAL_DIR / "classifier_cascade_results.csv", index=False)
+
+    md_lines.extend([
+        "",
+        "## Cascade Evaluation (Rules First vs Trained Model vs Cascade)",
+        "",
+        "| Strategy | Answered / Total | Coverage | Accuracy on Answered | Overall Accuracy | Overall Macro-F1 |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for cr in cascade_rows:
+        md_lines.append(
+            f"| `{cr['strategy']}` | {cr['answered']}/{cr['total']} | {cr['coverage']:.1%} | "
+            f"{cr['accuracy_on_answered']:.4f} | {cr['overall_accuracy']:.4f} | {cr['overall_macro_f1']:.4f} |"
+        )
+
+    # Low-confidence queue (Coverage vs Accuracy across thresholds)
+    cov_rows: list[dict[str, Any]] = []
+    for th in (0.35, 0.45, 0.55, 0.65, 0.75, 0.85):
+        kept_idx = [i for i, c in enumerate(best_confs) if c >= th]
+        flagged_n = len(y_true) - len(kept_idx)
+        kept_acc = (
+            sum(1 for i in kept_idx if best_preds[i] == y_true[i]) / len(kept_idx)
+            if kept_idx
+            else 0.0
+        )
+        cov_rows.append({
+            "confidence_threshold": th,
+            "flagged_needs_review": flagged_n,
+            "unflagged_count": len(kept_idx),
+            "coverage": round(len(kept_idx) / max(1, len(y_true)), 4),
+            "unflagged_accuracy": round(kept_acc, 4),
+        })
+    pd.DataFrame(cov_rows).to_csv(EVAL_DIR / "classifier_coverage.csv", index=False)
+
+    md_lines.extend([
+        "",
+        f"## Low-Confidence Queue: Coverage vs Accuracy (`{best_name}`, n=53)",
+        "",
+        "| Threshold | Flagged `needs_review` | Unflagged | Auto-Routed Coverage | Unflagged Accuracy |",
+        "| ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for cvr in cov_rows:
+        md_lines.append(
+            f"| {cvr['confidence_threshold']:.2f} | {cvr['flagged_needs_review']} | {cvr['unflagged_count']} | "
+            f"{cvr['coverage']:.1%} | {cvr['unflagged_accuracy']:.4f} |"
+        )
+
+    md_lines.extend([
+        "",
+        "## Statistical Note",
+        "",
+        "- Because the held-out human test set has **`n=53` rows drawn from ~20 scenario groups**, small accuracy differences (`~2–10` percentage points, i.e., `1–5` test rows) are within sampling noise and **cannot reliably rank models against one another**. Accordingly, deployment model selection remains strictly anchored to **5-fold cross-validation (`linearsvc_norm`)** and is never switched based on test-set scores.",
+    ])
 
     (EVAL_DIR / "classifier_summary.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     print(f"Saved model: {model_path} ({best_name})")

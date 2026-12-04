@@ -17,3 +17,4 @@ node_modules/
 .embedding_cache.json
 .gemini_classifier_cache.json
 .gemini_duplicate_cache.json
+backend/backups/

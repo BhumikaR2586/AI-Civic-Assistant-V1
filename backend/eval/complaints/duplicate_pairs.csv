@@ -1,16 +1,16 @@
 pair_id,text_a,lat_a,lng_a,text_b,lat_b,lng_b,is_duplicate
 D001,Deep pothole near Dadar TT Circle flyover ramp damaging vehicles,19.0178,72.8478,Large water-filled pothole right beside Dadar TT flyover ramp,19.0181,72.8481,1
 D002,Garbage not collected outside Juhu Garden gate for 3 days,19.0948,72.8267,Overflowing community bin at Juhu Garden gate uncleared for 3 days,19.0951,72.8264,1
-D003,Blocked stormwater drain near Kurla West Station overflowing on road,19.0658,72.8794,Stormwater drain choked near Kurla West station ticket entrance with stagnant water,19.0660,72.8791,1
-D004,3 streetlights dark on Marine Drive promenade opposite Pizza By The Bay,18.9388,72.8235,Streetlamps not working near Pizza By The Bay stretch at Marine Drive,18.9385,72.8238,1
+D003,Blocked stormwater drain near Kurla West Station overflowing on road,19.0658,72.8794,Stormwater drain choked near Kurla West station ticket entrance with stagnant water,19.0669,72.8802,1
+D004,3 streetlights dark on Marine Drive promenade opposite Pizza By The Bay,18.9388,72.8235,Streetlamps not working along Marine Drive promenade walk between Pizza By The Bay and Gymkhana,18.9398,72.8244,1
 D005,Clean drinking water leaking from pipe valve at Worli Sea Face,19.0074,72.8152,Water pipeline joint leakage near Worli Sea Face dairy wasting water,19.0078,72.8155,1
 D006,"दादर टीटी सर्कल उड्डाणपुलाजवळ मोठा खड्डा पडला आहे, गाड्यांना त्रास होतो.",19.0178,72.8478,Deep pothole near Dadar TT Circle flyover ramp,19.0180,72.8480,1
 D007,"Subah se Marol pipeline road pe tap mein pani nahi aa raha",19.1107,72.8825,"No water supply since 6 AM in Marol Pipeline Road lane",19.1110,72.8822,1
 D008,"Kurla West station ke bahar naali block hai aur ganda pani road pe aa raha hai",19.0658,72.8794,Storm drain blocked at Kurla West Station approach road,19.0655,72.8796,1
 D009,"आमच्या सोसायटी बाहेरची कचराकुंडी भरून वाहतेय - सिंधी सोसायटी चेंबूर",19.0522,72.8995,Waste collection bin overflowing at Sindhi Society Chembur,19.0525,72.8992,1
 D010,"फुटपाथजवळच्या गटाराचं झाकण तुटलं आहे - लोअर परळ एन एम जोशी मार्ग",18.9949,72.8265,Cracked and broken manhole lid on NM Joshi Marg Lower Parel,18.9951,72.8268,1
-D011,Cave-in of road surface outside Andheri Subway entrance,19.1197,72.8464,Road sinking beside Andheri West subway entry creating hazard,19.1194,72.8466,1
-D012,Muddy smelling tap water in Gokuldham Goregaon East homes,19.1670,72.8656,Film City Road Goregaon East getting turbid dirty water supply,19.1673,72.8653,1
+D011,Cave-in of road surface outside Andheri Subway entrance,19.1197,72.8464,Road sinking beside Andheri West subway entry stretching toward bus bay,19.1208,72.8473,1
+D012,Muddy smelling tap water in Gokuldham Goregaon East homes,19.1670,72.8656,Film City Road Goregaon East buildings getting turbid dirty water supply across block,19.1682,72.8664,1
 D013,Flickering LED pole light at Ghatkopar East near Odeon Mall,19.0785,72.9080,Streetlight trips repeatedly opposite Odeon Mall Tilak Road Ghatkopar,19.0782,72.9083,1
 D014,Vegetable waste heap left outside Matunga Flower Market lane,19.0270,72.8551,Uncleared market garbage piling up at Bhandarkar Road Matunga East,19.0274,72.8549,1
 D015,Tilted streetlight pole outside Borivali West Chandavarkar Road,19.2288,72.8541,Leaning streetlamp pole near Borivali Station West on Chandavarkar Road,19.2291,72.8538,1
@@ -18,8 +18,8 @@ D016,Gutter inlet choked with plastic outside MMRDA ground BKC,19.0650,72.8644,S
 D017,Footpath paver tiles uneven outside National College Linking Road,19.0626,72.8355,Broken footpath slabs on Linking Road near National College Bandra,19.0623,72.8358,1
 D018,Construction debris dumped on 4th cross lane Lokhandwala back road,19.1422,72.8253,Illegal rubble and waste heap at Lokhandwala Complex 4th Cross Lane,19.1419,72.8256,1
 D019,"बिल्डिंग के बाहर की स्ट्रीट लाइट कई रातों से बंद है - शिवाजी पार्क",19.0282,72.8384,Corner streetlight near Shivaji Park Cadell Road not working for nights,19.0280,72.8387,1
-D020,Morning water supply pressure extremely low on SBS Road Colaba,18.9154,72.8295,Upper floors in Colaba Causeway lane getting almost zero tap pressure,18.9157,72.8293,1
-D021,"Powai IIT main gate baher rastyavar khup khadde padlet",19.1334,72.9133,Multiple potholes on Adi Shankaracharya Marg outside IIT Bombay gate,19.1331,72.9130,1
+D020,Morning water supply pressure extremely low on SBS Road Colaba lane,18.9154,72.8295,Upper floors in Colaba Causeway street getting almost zero tap pressure during supply hours,18.9165,72.8304,1
+D021,"Powai IIT main gate baher rastyavar khup khadde padlet",19.1334,72.9133,Multiple potholes along Adi Shankaracharya Marg outside IIT Bombay campus gate,19.1345,72.9141,1
 D022,"थोडा पाऊस झाला तरी सायन सर्कलजवळ पाणी साचतं",19.0405,72.8619,Sion Circle road waterlogged due to silted stormwater nala,19.0408,72.8622,1
 D023,"Bus stop ke paas shaam ko bahut andhera rehta hai - Parel depot",18.9990,72.8370,Streetlights near Parel bus depot remain off after sunset,18.9993,72.8372,1
 D024,Household waste dumped outside closed public toilet at Sion Koliwada,19.0420,72.8660,Bags of garbage accumulating next to shut toilet block in Sion Koliwada,19.0422,72.8657,1
@@ -33,8 +33,8 @@ D031,Unleveled road digging trench outside Kandivali station east,19.2040,72.852
 D032,"Tea stall ke peeche kachra bags jama ho rahe hain - Bhandup station",19.1425,72.9375,Piles of waste bags behind tea stall outside Bhandup railway station,19.1428,72.9372,1
 D033,Sewage overflowing into basement parking near Mahim church,19.0354,72.8422,Choked drain line backing dirty wastewater inside Mahim church lane,19.0351,72.8425,1
 D034,"चौकातला दिवा सारखा चालू बंद होतो - विक्रोळी स्टेशन",19.1112,72.9278,Junction streetlight at Vikhroli station road keeps blinking and shutting off,19.1115,72.9280,1
-D035,Zero tap water in Byculla chawl line since morning without prior alert,18.9792,72.8330,Water supply cutoff in Byculla east without municipal notice,18.9790,72.8333,1
-D036,Broken speed breaker outside Jogeshwari station road hidden at night,19.1362,72.8490,Damaged speed bump near Jogeshwari railway approach hurting two wheelers,19.1365,72.8493,1
+D035,Zero tap water in Byculla chawl line since morning without prior alert,18.9792,72.8330,Water supply cutoff across adjacent Byculla east row houses without municipal notice,18.9803,72.8338,1
+D036,Broken speed breaker outside Jogeshwari station road hidden at night,19.1362,72.8490,Damaged speed bump along Jogeshwari railway approach hurting two wheelers,19.1372,72.8499,1
 D037,"Stray dogs pulling trash from open bin - Chembur colony",19.0545,72.8980,Open dustbin outside Chembur colony scattered all over road by dogs,19.0547,72.8977,1
 D038,Drain silt left dumped on road after cleaning near Santacruz east market,19.0820,72.8440,Removed gutter sludge lying outside Santacruz East bazaar untreated,19.0823,72.8438,1
 D039,Sparking wire hanging from streetlight pole near Lower Parel station,18.9960,72.8300,Loose electric cable dangling on lamp post at Lower Parel west,18.9962,72.8303,1
@@ -50,19 +50,19 @@ D048,Evening waste burning smoke inside Vikhroli parksite quarters,19.1085,72.91
 D049,Unpredictable water supply timing in Mankhurd sector 3 houses,19.0485,72.9325,"Supply comes at random midnight hours in Mankhurd lane so residents miss water",19.0488,72.9322,1
 D050,Pavement light near Charni Road garden dark because pole arm broke,18.9515,72.8195,Broken bracket streetlight pole beside Charni Road park not working,18.9518,72.8198,1
 
-D051,Deep pothole near Dadar TT Circle flyover ramp,19.0178,72.8478,Broken footpath tiles outside Dadar station west,19.0192,72.8469,0
-D052,Overflowing community bin at Juhu Garden gate,19.0948,72.8267,People burning dry garden leaves behind Juhu church,19.0962,72.8278,0
-D053,Blocked stormwater drain near Kurla West station ticket counter,19.0658,72.8794,Broken manhole cover inside Kurla West market lane,19.0672,72.8785,0
-D054,Streetlight dark opposite Marine Drive Pizza By The Bay,18.9388,72.8235,Dangling electric junction wire near Air India Nariman Point pole,18.9278,72.8235,0
-D055,Clean water pipeline leak at Worli Sea Face valve,19.0074,72.8152,Turbid muddy water coming in kitchen tap at Worli Dairy colony,19.0088,72.8162,0
+D051,Deep pothole near Dadar TT Circle flyover ramp,19.0178,72.8478,Broken footpath granite tiles outside Dadar station east corner,19.0181,72.8481,0
+D052,Overflowing community bin at Juhu Garden gate,19.0948,72.8267,People burning dry garden leaves behind Juhu garden wall creating smoke,19.0951,72.8269,0
+D053,Blocked stormwater drain near Kurla West station ticket counter,19.0658,72.8794,Cracked iron manhole lid outside Kurla West rickshaw bay,19.0661,72.8796,0
+D054,Streetlight dark opposite Marine Drive Pizza By The Bay,18.9388,72.8235,Exposed live junction wire dangling from promenade pole nearby,18.9390,72.8238,0
+D055,Clean water pipeline leak at Worli Sea Face valve,19.0074,72.8152,Turbid brown kitchen tap water in Worli Sea Face society taps,19.0077,72.8154,0
 D056,Garbage not collected for 3 days at Juhu Tara Road,19.0948,72.8267,Storm drain choked at Juhu Tara Road crossing causing waterlogging,19.0950,72.8269,0
 D057,Large pothole outside Andheri Subway entrance,19.1197,72.8464,Flooded stormwater grate inside Andheri Subway entrance,19.1197,72.8465,0
 D058,Streetlight off outside Shivaji Park Cadell Road,19.0282,72.8384,Deep crater at Dadar Shivaji Park junction after road digging,19.0283,72.8385,0
 D059,No tap water supply in Marol Pipeline Road since morning,19.1107,72.8825,Roadside sewer overflowing with foul smell at Marol Naka,19.1108,72.8826,0
 D060,Vegetable waste pile at Matunga Flower Market,19.0270,72.8551,Deep pothole outside Matunga Flower Market approach road,19.0271,72.8552,0
-D061,Broken footpath paver tiles on Linking Road near National College,19.0626,72.8355,Uneven speed breaker without markings at Khar Danda turning,19.0641,72.8342,0
-D062,Missing dustbin lid outside Chembur Sindhi Society gate,19.0522,72.8995,Hotel grease and renovation debris dumped near Chembur Gymkhana,19.0535,72.9005,0
-D063,Road digging left open pit near Sion Hospital gate,19.0405,72.8619,Missing road studs and faded zebra crossing near Sion Circle,19.0419,72.8628,0
+D061,Broken footpath paver tiles on Linking Road near National College,19.0626,72.8355,Uneven unpainted speed breaker outside National College gate,19.0629,72.8357,0
+D062,Missing dustbin lid outside Chembur Sindhi Society gate,19.0522,72.8995,Heavy renovation rubble sacks dumped beside Sindhi Society wall,19.0525,72.8998,0
+D063,Road digging left open trench near Sion Hospital gate,19.0405,72.8619,Missing road reflection studs and zebra markings outside Sion circle,19.0408,72.8622,0
 D064,Water pressure drops every evening in Goregaon East Gokuldham,19.1670,72.8656,Main water pipe bursting near Goregaon East railway bridge,19.1684,72.8668,0
 D065,Flickering streetlight at Tilak Road Ghatkopar Odeon Mall,19.0785,72.9080,Damaged streetlight pole leaning after truck collision at Pant Nagar,19.0799,72.9091,0
 D066,Sewage backing up inside ground floor flats at Lower Parel,18.9949,72.8265,Rainwater pooling beside Lower Parel flyover ramp due to missing grate,18.9963,72.8276,0

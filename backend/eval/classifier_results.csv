@@ -7,3 +7,5 @@ linearsvc_raw,human_train+synthetic (n=282),0.7375,0.041,0.7353,0.0394,0.8113,0.
 linearsvc_norm,human_train+synthetic (n=282),0.7516,0.0308,0.75,0.0305,0.8302,0.8344,0.8596,0.7933,0.8933,0.8933,0.6167,0.6883,0
 complement_nb_raw,human_train+synthetic (n=282),0.7056,0.0498,0.7054,0.0515,0.8302,0.8318,0.8692,0.7667,0.8933,0.8933,0.6167,0.5789,0
 complement_nb_norm,human_train+synthetic (n=282),0.7161,0.0497,0.7155,0.0481,0.8113,0.816,0.8338,0.7667,0.8933,0.8933,0.6167,0.599,0
+gemini_analyzer,zero-shot prompt,,,,,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.9432,0
+embedding_logreg,human_train+synthetic (gemini-embedding-001),0.9612,0.0358,0.9626,0.0342,0.9057,0.9089,0.9418,0.8933,0.8933,0.8933,0.8667,0.7988,0

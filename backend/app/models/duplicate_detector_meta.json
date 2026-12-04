@@ -2,12 +2,9 @@
   "model_version": "1.0.0",
   "method": "combined_rf",
   "use_log_distance": false,
-  "features": [
-    "distance_m",
-    "tfidf_cosine",
-    "topic_match"
-  ],
-  "decision_threshold": 0.3462,
+  "decision_threshold": 0.5139,
+  "threshold_note": "In-sample OOF PR-curve threshold on v2_boundary_balanced (n=100 pairs)",
+  "cv_grouping": "StratifiedGroupKFold(n_splits=5) grouped by connected text components",
   "logreg_standardized_weights": {
     "log1p_distance_m": -1.4854,
     "tfidf_cosine": 0.6136,
@@ -25,5 +22,6 @@
     "topic_match": 0.0996
   },
   "dataset_pairs": 100,
+  "dataset_text_groups": 99,
   "dataset_status": "DRAFT"
 }

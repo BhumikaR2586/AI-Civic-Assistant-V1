@@ -1,0 +1,4 @@
+strategy,answered,total,coverage,accuracy_on_answered,overall_accuracy,overall_macro_f1
+rules_only,44,53,0.8302,0.9091,0.7547,0.7667
+model_only (linearsvc_norm),53,53,1.0,0.8302,0.8302,0.8344
+cascade_rules_then_linearsvc_norm,53,53,1.0,0.8868,0.8868,0.8934

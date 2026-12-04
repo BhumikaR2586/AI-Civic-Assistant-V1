@@ -14,9 +14,10 @@
 3. **`synthetic.csv`** (`175` rows, `source="synthetic"`, `35` per department, `DRAFT`):
    - Distinct, non-templated complaints across `en`, `hi`, `mr`, `hinglish`, and `marathi_roman`, including ambiguous boundary cases (e.g. garbage dumped in a storm drain, potholes invisible due to broken streetlights), spelling errors (`streatlight`, `garbge`, `potehole`, `watr`, `nhai`), and Mumbai landmarks. Used for **training augmentation only**.
 4. **`duplicate_pairs.csv`** (`100` pairs: `50` duplicates, `50` non-duplicates, `DRAFT`):
+   - Companion original snapshot preserved at `duplicate_pairs_v1_original.csv` (`v1`, commit `58fe3a4`).
+   - **Why `duplicate_pairs.csv` (`v2`) was refined from `v1`:** In `v1`, all 50 duplicate pairs had coordinates within `~20–65m` (`0.0002–0.0004°`) while all same-topic hard negatives were `~150–220m` (`0.0014°`) apart, allowing a pure distance rule (`<90m`) to achieve near-perfect separation without using text similarity. In `v2`, 16 boundary pairs were adjusted so 8 true duplicates span `110–160m` (`D003`, `D004`, `D011`, `D012`, `D020`, `D021`, `D035`, `D036`: same street/block issue reported from two nearby points) and 8 same-topic hard negatives sit `30–50m` apart (`D051–D055`, `D061–D063`: distinct issues within the same department on the same block). Both `v1` and `v2` are evaluated side-by-side in `evaluate_duplicates.py`.
    - Columns: `pair_id, text_a, lat_a, lng_a, text_b, lat_b, lng_b, is_duplicate`
-   - `D001–D050` (`is_duplicate=1`): nearby duplicates (`~20–60m`), including cross-lingual and paraphrased hard positives (`D006–D010`, `D019`, `D021–D023`, `D027`, `D030`, `D034`, `D041–D042`).
-   - `D051–D100` (`is_duplicate=0`): hard negatives including same-department issues ~`150–220m` apart referring to different problems (`D051–D055`, `D061–D068`, `D076–D080`, `D085–D088`, `D091–D096`), cross-topic complaints at almost the same coordinate (`D056–D060`, `D069`, `D081–D083`, `D097–D100`), and similar complaints kilometres apart (`D071–D075`).
+   - Note: Evaluation folds in `evaluate_duplicates.py` group pairs by connected text components so the same complaint sentence never appears in both train and test folds. Decision thresholds selected from OOF Precision-Recall curves are **in-sample** on these 100 pairs.
 
 ## Leak-Free Split Protocol
 
