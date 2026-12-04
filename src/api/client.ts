@@ -282,6 +282,15 @@ export const api = {
     ),
   officerUnlinkDuplicate: (id: number) =>
     request<T.ComplaintOut>(`/api/v1/officer/complaints/${id}/link-duplicate`, { method: "DELETE" }, true),
+  officerAnalytics: (params: { department_id?: string; include_hotspots?: boolean } = {}) =>
+    request<T.OfficerAnalyticsResponse>(
+      `/api/v1/officer/analytics${qs({
+        department_id: params.department_id,
+        include_hotspots: params.include_hotspots === false ? "false" : undefined,
+      })}`,
+      undefined,
+      true,
+    ),
   officerCheckSources: () =>
     post<T.SourceCheckItem[]>("/api/v1/officer/sources/check", {}, true),
 };

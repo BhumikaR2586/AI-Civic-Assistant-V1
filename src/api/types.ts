@@ -272,3 +272,38 @@ export interface TokenResponse {
   token_type: string;
   user: UserOut;
 }
+
+export interface WardCountOut {
+  ward: string;
+  count: number;
+}
+
+export interface DeptResolutionOut {
+  department_id: string;
+  department_name: string;
+  resolved_count: number;
+  avg_hours: number | null;
+  median_hours: number | null;
+}
+
+export interface HotspotClusterOut {
+  cluster_id: number;
+  count: number;
+  center_lat: number;
+  center_lng: number;
+  top_ward: string | null;
+  dominant_department: string;
+}
+
+export interface OfficerAnalyticsResponse {
+  department_id: string | null;
+  total_complaints: number;
+  includes_demo_data: boolean;
+  linked_duplicates_count: number;
+  needs_review_count: number;
+  corrections_count: number;
+  status_breakdown: Record<string, number>;
+  ward_counts: WardCountOut[];
+  department_resolution: DeptResolutionOut[];
+  hotspots: HotspotClusterOut[];
+}

@@ -175,6 +175,41 @@ class ComplaintCorrectionOut(BaseModel):
     created_at: datetime
 
 
+class WardCountOut(BaseModel):
+    ward: str
+    count: int
+
+
+class DeptResolutionOut(BaseModel):
+    department_id: str
+    department_name: str
+    resolved_count: int
+    avg_hours: float | None = None
+    median_hours: float | None = None
+
+
+class HotspotClusterOut(BaseModel):
+    cluster_id: int
+    count: int
+    center_lat: float
+    center_lng: float
+    top_ward: str | None = None
+    dominant_department: str
+
+
+class OfficerAnalyticsResponse(BaseModel):
+    department_id: str | None = None
+    total_complaints: int
+    includes_demo_data: bool
+    linked_duplicates_count: int
+    needs_review_count: int
+    corrections_count: int
+    status_breakdown: dict[str, int]
+    ward_counts: list[WardCountOut]
+    department_resolution: list[DeptResolutionOut]
+    hotspots: list[HotspotClusterOut] = Field(default_factory=list)
+
+
 class OfficerStatsResponse(BaseModel):
     department_id: str | None = None
     department_name: str | None = None

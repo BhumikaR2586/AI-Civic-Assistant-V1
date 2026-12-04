@@ -1,9 +1,13 @@
+from collections import Counter, defaultdict
 import csv
 import io
+import statistics
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
+import numpy as np
+from sklearn.cluster import DBSCAN
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -20,10 +24,14 @@ from app.schemas.complaints import (
     ComplaintOut,
     ComplaintPriority,
     ComplaintStatus,
+    DeptResolutionOut,
+    HotspotClusterOut,
     LinkDuplicateRequest,
+    OfficerAnalyticsResponse,
     OfficerStatsResponse,
     OfficerSummaryOut,
     OfficerUpdateRequest,
+    WardCountOut,
 )
 from app.services.complaint_store import (
     load_complaint_by_id,
@@ -484,6 +492,126 @@ def unlink_complaint_duplicate(
     )
     db.commit()
     return serialize_complaint(load_complaint_by_id(db, complaint.id))
+
+
+@router.get("/analytics", response_model=OfficerAnalyticsResponse)
+def officer_analytics(
+    department_id: str | None = None,
+    include_hotspots: bool = True,
+    cluster_radius_m: float = Query(default=500.0, ge=50.0, le=5000.0),
+    cluster_min_samples: int = Query(default=2, ge=2, le=20),
+    officer: User = Depends(get_current_officer),
+    db: Session = Depends(get_db),
+) -> OfficerAnalyticsResponse:
+    """Return ward counts, status breakdown, avg/median resolution hours, duplicates, and optional DBSCAN hotspots."""
+    dept_id = _scoped_dept(officer, department_id)
+    stmt = select(Complaint).options(joinedload(Complaint.department))
+    if dept_id:
+        stmt = stmt.where(Complaint.department_id == dept_id)
+    rows = db.execute(stmt).unique().scalars().all()
+
+    status_counts: Counter[str] = Counter()
+    ward_counter: Counter[str] = Counter()
+    dept_names: dict[str, str] = {}
+    dept_res_hours: dict[str, list[float]] = defaultdict(list)
+
+    linked_duplicates = 0
+    needs_review_count = 0
+    includes_demo = False
+
+    def _to_utc(dt: datetime) -> datetime:
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+    for c in rows:
+        status_counts[c.status] += 1
+        ward_counter[c.ward or "Unspecified"] += 1
+        dname = c.department.name if c.department else c.department_id
+        dept_names[c.department_id] = dname
+        if c.is_demo:
+            includes_demo = True
+        if c.linked_to_complaint_id is not None:
+            linked_duplicates += 1
+        if c.needs_review and c.status not in ("resolved", "rejected"):
+            needs_review_count += 1
+        if c.status == "resolved" and c.resolved_at is not None:
+            hrs = max(0.0, (_to_utc(c.resolved_at) - _to_utc(c.created_at)).total_seconds() / 3600.0)
+            dept_res_hours[c.department_id].append(hrs)
+
+    # Also ensure departments in scope with zero resolved still appear cleanly
+    for did, dname in dept_names.items():
+        dept_res_hours.setdefault(did, dept_res_hours.get(did, []))
+
+    status_breakdown = {
+        st: status_counts.get(st, 0)
+        for st in ("submitted", "assigned", "in_progress", "resolved", "rejected")
+    }
+    ward_counts = [
+        WardCountOut(ward=w, count=cnt)
+        for w, cnt in ward_counter.most_common()
+    ]
+    department_resolution = [
+        DeptResolutionOut(
+            department_id=did,
+            department_name=dept_names[did],
+            resolved_count=len(hrs),
+            avg_hours=round(sum(hrs) / len(hrs), 2) if hrs else None,
+            median_hours=round(float(statistics.median(hrs)), 2) if hrs else None,
+        )
+        for did, hrs in sorted(dept_res_hours.items(), key=lambda item: dept_names[item[0]])
+    ]
+
+    corr_stmt = select(func.count(ComplaintCorrection.id))
+    if dept_id:
+        corr_stmt = corr_stmt.where(
+            or_(
+                ComplaintCorrection.original_department_id == dept_id,
+                ComplaintCorrection.corrected_department_id == dept_id,
+            )
+        )
+    corrections_count = int(db.execute(corr_stmt).scalar_one())
+
+    hotspots: list[HotspotClusterOut] = []
+    if include_hotspots:
+        geo_rows = [c for c in rows if c.latitude is not None and c.longitude is not None]
+        if len(geo_rows) >= cluster_min_samples:
+            coords_rad = np.radians([[c.latitude, c.longitude] for c in geo_rows])  # type: ignore[misc]
+            labels = DBSCAN(
+                eps=cluster_radius_m / 6371000.0,
+                min_samples=cluster_min_samples,
+                metric="haversine",
+            ).fit_predict(coords_rad)
+            by_cluster: dict[int, list[Complaint]] = defaultdict(list)
+            for c, lbl in zip(geo_rows, labels):
+                if int(lbl) >= 0:
+                    by_cluster[int(lbl)].append(c)
+            for cid, members in sorted(by_cluster.items(), key=lambda kv: -len(kv[1])):
+                lat_c = round(sum(m.latitude for m in members if m.latitude is not None) / len(members), 5)
+                lng_c = round(sum(m.longitude for m in members if m.longitude is not None) / len(members), 5)
+                w_top = Counter(m.ward for m in members if m.ward).most_common(1)
+                d_top = Counter(m.department.name if m.department else m.department_id for m in members).most_common(1)
+                hotspots.append(
+                    HotspotClusterOut(
+                        cluster_id=cid,
+                        count=len(members),
+                        center_lat=lat_c,
+                        center_lng=lng_c,
+                        top_ward=w_top[0][0] if w_top else None,
+                        dominant_department=d_top[0][0] if d_top else "Unknown",
+                    )
+                )
+
+    return OfficerAnalyticsResponse(
+        department_id=dept_id,
+        total_complaints=len(rows),
+        includes_demo_data=includes_demo,
+        linked_duplicates_count=linked_duplicates,
+        needs_review_count=needs_review_count,
+        corrections_count=corrections_count,
+        status_breakdown=status_breakdown,
+        ward_counts=ward_counts,
+        department_resolution=department_resolution,
+        hotspots=hotspots,
+    )
 
 
 @router.post("/sources/check", response_model=list[SourceCheckItem])

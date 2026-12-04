@@ -5,6 +5,7 @@ import type {
   ComplaintMapPin,
   ComplaintOut,
   DepartmentOut,
+  OfficerAnalyticsResponse,
   OfficerStatsResponse,
   SourceCheckItem,
   UserOut,
@@ -23,6 +24,8 @@ export function OfficerDashboardPage() {
   const [adminDeptFilter, setAdminDeptFilter] = useState<string>("");
 
   const [stats, setStats] = useState<OfficerStatsResponse | null>(null);
+  const [analytics, setAnalytics] = useState<OfficerAnalyticsResponse | null>(null);
+  const [showAnalytics, setShowAnalytics] = useState(true);
   const [complaints, setComplaints] = useState<ComplaintOut[]>([]);
   const [pins, setPins] = useState<ComplaintMapPin[]>([]);
 
@@ -63,7 +66,7 @@ export function OfficerDashboardPage() {
     setError(null);
     const deptParam = user.role === "admin" && adminDeptFilter ? adminDeptFilter : undefined;
     try {
-      const [s, c, m] = await Promise.all([
+      const [s, c, m, a] = await Promise.all([
         api.officerStats(deptParam),
         api.officerComplaints({
           status: statusFilter || undefined,
@@ -79,10 +82,12 @@ export function OfficerDashboardPage() {
           department_id: deptParam,
           overdue_only: overdueOnly,
         }),
+        api.officerAnalytics({ department_id: deptParam, include_hotspots: true }),
       ]);
       setStats(s);
       setComplaints(c.complaints);
       setPins(m.pins);
+      setAnalytics(a);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -153,6 +158,14 @@ export function OfficerDashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowAnalytics((v) => !v)}
+          >
+            {showAnalytics ? "Hide Analytics" : "Show Analytics"}
+          </Button>
           <Button type="button" variant="secondary" size="sm" loading={checkingSources} onClick={() => void runSourceCheck()}>
             Verify Official Links
           </Button>
@@ -404,6 +417,142 @@ export function OfficerDashboardPage() {
           </div>
         )}
       </div>
+
+      {showAnalytics && analytics && (
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Department Analytics &amp; DBSCAN Spatial Clusters
+              </h2>
+              <p className="text-xs text-slate-500">
+                Linked duplicates: <strong>{analytics.linked_duplicates_count}</strong> · Needs review:{" "}
+                <strong>{analytics.needs_review_count}</strong> · Officer corrections:{" "}
+                <strong>{analytics.corrections_count}</strong>
+              </p>
+            </div>
+          </div>
+
+          {analytics.includes_demo_data && (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <strong>Demo Data Notice:</strong> These metrics and DBSCAN clusters include seeded demo complaints,
+              which do not represent real Mumbai citizen complaint traffic or predictive demand.
+            </div>
+          )}
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {/* Ward-wise counts */}
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Ward-wise Counts
+              </h3>
+              {analytics.ward_counts.length === 0 ? (
+                <p className="text-xs text-slate-500">No complaints yet.</p>
+              ) : (
+                <ul className="space-y-1.5 text-xs">
+                  {analytics.ward_counts.slice(0, 7).map((w) => {
+                    const maxC = analytics.ward_counts[0]?.count || 1;
+                    const pct = Math.round((w.count / maxC) * 100);
+                    return (
+                      <li key={w.ward} className="space-y-0.5">
+                        <div className="flex justify-between gap-2">
+                          <span className="truncate font-medium text-slate-700">{w.ward}</span>
+                          <span className="font-mono text-slate-800">{w.count}</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded bg-slate-200">
+                          <div className="h-full bg-primary-600" style={{ width: `${pct}%` }} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            {/* Status breakdown */}
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Status Breakdown
+              </h3>
+              <ul className="space-y-1.5 text-xs">
+                {Object.entries(analytics.status_breakdown).map(([st, cnt]) => {
+                  const pct = analytics.total_complaints
+                    ? Math.round((cnt / analytics.total_complaints) * 100)
+                    : 0;
+                  return (
+                    <li key={st} className="space-y-0.5">
+                      <div className="flex justify-between gap-2">
+                        <span className="capitalize font-medium text-slate-700">
+                          {st.replace("_", " ")}
+                        </span>
+                        <span className="font-mono text-slate-800">
+                          {cnt} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded bg-slate-200">
+                        <div className="h-full bg-teal-600" style={{ width: `${pct}%` }} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Resolution time per department */}
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Resolution Time (Hours)
+              </h3>
+              {analytics.department_resolution.length === 0 ? (
+                <p className="text-xs text-slate-500">No resolved complaints yet.</p>
+              ) : (
+                <ul className="space-y-2 text-xs">
+                  {analytics.department_resolution.map((d) => (
+                    <li key={d.department_id} className="rounded-lg bg-white p-2 ring-1 ring-slate-200">
+                      <p className="font-medium text-slate-800">{d.department_name}</p>
+                      <p className="text-slate-600">
+                        Resolved: <strong>{d.resolved_count}</strong> · Avg:{" "}
+                        <strong>{d.avg_hours !== null ? `${d.avg_hours}h` : "—"}</strong> · Median:{" "}
+                        <strong>{d.median_hours !== null ? `${d.median_hours}h` : "—"}</strong>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          {analytics.hotspots.length > 0 && (
+            <div className="space-y-2 border-t border-slate-200 pt-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                DBSCAN Spatial Clusters (500m radius, min 2 complaints)
+              </h3>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {analytics.hotspots.map((h) => (
+                  <div
+                    key={h.cluster_id}
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between font-semibold text-slate-800">
+                      <span>Cluster #{h.cluster_id + 1}</span>
+                      <span className="rounded bg-primary-100 px-1.5 py-0.5 text-primary-900">
+                        {h.count} complaints
+                      </span>
+                    </div>
+                    <p className="mt-1 text-slate-600">
+                      {h.dominant_department}
+                      {h.top_ward ? ` · ${h.top_ward}` : ""}
+                    </p>
+                    <p className="font-mono text-[11px] text-slate-500">
+                      Center: {h.center_lat}, {h.center_lng}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   );
 }
